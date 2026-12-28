@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>个人隐私变现登记中心 | 诚实信息倒卖系统</title>
-  <meta name="description" content="一本正经的搞笑整活网站：坦诚收集您的信息准备拿去卖掉，并附带 Plus / Pro / Ultra 三档毫无用处但能让站长钱包变鼓的虚拟会员订阅。" />
+  <title>个人基础信息登记表</title>
+  <meta name="description" content="个人基础信息采集与登记表，支持常规身份信息校验及会员订阅。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h12' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     *, *::before, *::after {
@@ -38,18 +38,13 @@
       --accent-border: #BFDBFE;
       --success: #059669;
       --success-soft: #ECFDF5;
-      --warn: #B45309;
-      --warn-soft: #FFFBEB;
-      --warn-border: #FDE68A;
-      --gold: #D97706;
-      --gold-light: #F59E0B;
       --error: #DC2626;
       --error-soft: #FEF2F2;
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
       --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.04);
-      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18);
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
@@ -60,24 +55,30 @@
       color: var(--text-primary);
       font-family: var(--font-sans);
       line-height: 1.5;
-      transition: background 0.4s ease;
+      transition: background 0.35s ease;
     }
 
-    /* Ultra VIP cosmetic-only golden aura */
+    /* Subtle visual-only changes for Pro / Ultra */
+    body.intake-app.vip-pro {
+      --accent: #3730A3;
+      --accent-hover: #312E81;
+      --accent-soft: #EEF2FF;
+      --accent-border: #C7D2FE;
+    }
+
     body.intake-app.vip-ultra {
+      --accent: #92400E;
+      --accent-hover: #78350F;
+      --accent-soft: #FEF3C7;
+      --accent-border: #FDE68A;
       background:
-        radial-gradient(ellipse 95% 48% at 50% -10%, rgba(217, 119, 6, 0.13), transparent 65%),
-        #FAF8F3;
+        radial-gradient(ellipse 90% 45% at 50% -10%, rgba(180, 83, 9, 0.09), transparent 65%),
+        #FAF8F4;
     }
 
     body.intake-app.vip-ultra .form-card,
     body.intake-app.vip-ultra .summary-card {
-      border-color: #EAB308;
-      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.08), 0 10px 28px rgba(217, 119, 6, 0.10);
-    }
-
-    body.intake-app.vip-pro .form-card {
-      border-color: #93C5FD;
+      border-color: #D97706;
     }
 
     /* =========================================================================
@@ -101,14 +102,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 11px;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 16px;
       color: var(--text-primary);
       letter-spacing: -0.01em;
@@ -126,10 +127,6 @@
       transition: background-color 0.25s ease;
     }
 
-    body.vip-ultra .brand-icon {
-      background: linear-gradient(135deg, #B45309, #F59E0B);
-    }
-
     .brand-tag {
       font-size: 12px;
       font-weight: 500;
@@ -141,51 +138,57 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      gap: 10px;
     }
 
-    .vip-nav-pill {
+    .vip-nav-btn {
       appearance: none;
-      border: 1px solid var(--border);
       background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       color: var(--text-secondary);
-      border-radius: 999px;
       font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
+      gap: 8px;
+      transition: all 0.18s ease;
       white-space: nowrap;
     }
 
-    .vip-nav-pill:hover {
-      border-color: var(--border-strong);
+    .vip-nav-btn:hover {
       background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
-    .vip-nav-pill.tier-plus {
-      background: #EFF6FF;
-      border-color: #93C5FD;
+    .vip-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #E2E8F0;
+      color: #475569;
+    }
+
+    .vip-badge.tier-plus {
+      background: #DBEAFE;
       color: #1D4ED8;
     }
 
-    .vip-nav-pill.tier-pro {
-      background: #EEF2FF;
-      border-color: #818CF8;
-      color: #4338CA;
+    .vip-badge.tier-pro {
+      background: #E0E7FF;
+      color: #3730A3;
     }
 
-    .vip-nav-pill.tier-ultra {
-      background: linear-gradient(135deg, #1E1B18, #3B2F1D);
-      border-color: #F59E0B;
-      color: #FDE68A;
-      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.28);
+    .vip-badge.tier-ultra {
+      background: #1C1917;
+      color: #FBBF24;
     }
 
     .btn-ghost {
@@ -227,70 +230,16 @@
     }
 
     /* =========================================================================
-       SATIRE NOTICE BAR
-       ========================================================================= */
-    .satire-banner {
-      background: #0F172A;
-      color: #E2E8F0;
-      font-size: 12.5px;
-      padding: 9px clamp(16px, 3vw, 32px);
-      border-bottom: 1px solid #1E293B;
-    }
-
-    .satire-banner-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-    }
-
-    .satire-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      color: #FDE68A;
-    }
-
-    .satire-links {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .satire-action-btn {
-      appearance: none;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #FFFFFF;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.16s ease;
-    }
-
-    .satire-action-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    /* =========================================================================
        MAIN PAGE CONTAINER
        ========================================================================= */
     .page-main {
       max-width: 1180px;
       margin: 0 auto;
-      padding: clamp(28px, 4vw, 44px) clamp(16px, 3vw, 32px) 72px;
+      padding: clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px) 72px;
     }
 
     .page-intro {
-      margin-bottom: 28px;
+      margin-bottom: 32px;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -299,8 +248,8 @@
     }
 
     .page-title {
-      font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-      font-weight: 800;
+      font-size: clamp(1.6rem, 2.6vw, 2.05rem);
+      font-weight: 700;
       color: var(--text-primary);
       letter-spacing: -0.02em;
       margin-bottom: 8px;
@@ -309,15 +258,8 @@
     .page-subtitle {
       font-size: 14px;
       color: var(--text-secondary);
-      max-width: 660px;
+      max-width: 620px;
       line-height: 1.65;
-    }
-
-    .intro-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
     }
 
     .intro-meta {
@@ -330,25 +272,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 7px 12px;
-    }
-
-    .btn-fake-fill {
-      appearance: none;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      border-radius: var(--radius-sm);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 8px 13px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .btn-fake-fill:hover {
-      background: var(--accent);
-      color: #FFFFFF;
     }
 
     .layout-grid {
@@ -367,7 +290,7 @@
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
       overflow: hidden;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      transition: border-color 0.25s ease;
     }
 
     .form-section {
@@ -385,7 +308,6 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 22px;
-      flex-wrap: wrap;
     }
 
     .section-title {
@@ -760,30 +682,21 @@
       padding: 11px 24px;
       cursor: pointer;
       transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
-      box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
       white-space: nowrap;
     }
     .btn-primary:hover {
       background: var(--accent-hover);
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
     .btn-primary:active { transform: translateY(1px); }
 
-    body.vip-ultra .btn-primary {
-      background: linear-gradient(135deg, #B45309, #D97706);
-      border-color: #B45309;
-      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
-    }
-    body.vip-ultra .btn-primary:hover {
-      background: linear-gradient(135deg, #92400E, #B45309);
-    }
-
     /* =========================================================================
-       RIGHT COLUMN: STICKY LIVE SUMMARY & MOCK MARKET VALUATION
+       RIGHT COLUMN: STICKY SUMMARY CARD
        ========================================================================= */
     .summary-sticky {
       position: sticky;
-      top: 84px;
+      top: 88px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -795,48 +708,7 @@
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
       padding: 24px;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .valuation-box {
-      background: linear-gradient(135deg, #0F172A, #1E293B);
-      color: #FFFFFF;
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .valuation-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #94A3B8;
-    }
-
-    .valuation-tag {
-      background: rgba(250, 204, 21, 0.16);
-      color: #FDE047;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .valuation-price {
-      font-family: var(--font-mono);
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-    }
-
-    .valuation-comment {
-      font-size: 12px;
-      color: #CBD5E1;
+      transition: border-color 0.25s ease;
     }
 
     .summary-top {
@@ -844,7 +716,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .summary-heading { font-size: 15px; font-weight: 600; color: var(--text-primary); }
@@ -856,7 +728,7 @@
       border-radius: 999px;
       background: #E2E8F0;
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .progress-fill {
@@ -868,13 +740,13 @@
     }
     .progress-fill.complete { background: var(--success); }
 
-    .summary-list { display: flex; flex-direction: column; gap: 11px; }
+    .summary-list { display: flex; flex-direction: column; gap: 12px; }
     .summary-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 14px;
-      padding-bottom: 9px;
+      padding-bottom: 10px;
       border-bottom: 1px solid #F1F5F9;
       font-size: 13px;
     }
@@ -884,29 +756,29 @@
     .summary-v.mono { font-family: var(--font-mono); font-size: 12.5px; }
     .summary-v.placeholder { color: #94A3B8; font-weight: 400; }
 
-    .privacy-card {
-      background: var(--warn-soft);
-      border: 1px solid var(--warn-border);
+    .usage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 15px 17px;
+      padding: 16px 18px;
       display: flex;
       gap: 12px;
       align-items: flex-start;
       font-size: 12.5px;
-      color: #78350F;
+      color: var(--text-secondary);
       line-height: 1.65;
     }
 
-    .privacy-icon {
+    .usage-icon {
       width: 18px;
       height: 18px;
-      color: var(--warn);
+      color: var(--accent);
       flex-shrink: 0;
       margin-top: 2px;
     }
 
     /* =========================================================================
-       USELESS VIP MEMBERSHIP SECTION (PLUS / PRO / ULTRA)
+       MEMBERSHIP SECTION: PLUS / PRO / ULTRA
        ========================================================================= */
     .membership-section {
       margin-top: 56px;
@@ -923,25 +795,9 @@
       margin-bottom: 24px;
     }
 
-    .membership-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
     .membership-title {
-      font-size: clamp(1.45rem, 2.3vw, 1.85rem);
-      font-weight: 800;
+      font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+      font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text-primary);
       margin-bottom: 6px;
@@ -950,18 +806,18 @@
     .membership-subtitle {
       font-size: 14px;
       color: var(--text-secondary);
-      max-width: 650px;
+      max-width: 620px;
+      line-height: 1.6;
     }
 
-    /* Billing Cycle Toggle (Satirical: Annual saves 0%!) */
     .billing-toggle {
       display: inline-flex;
       align-items: center;
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px;
-      gap: 4px;
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
     }
 
     .billing-btn {
@@ -971,11 +827,11 @@
       color: var(--text-secondary);
       font-family: var(--font-sans);
       font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 4px;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -986,100 +842,78 @@
       color: #FFFFFF;
     }
 
-    .save-zero-tag {
+    .no-discount-tag {
       font-size: 11px;
-      background: rgba(250, 204, 21, 0.22);
-      color: #B45309;
+      color: var(--text-muted);
+      background: var(--bg-hover);
       padding: 1px 6px;
-      border-radius: 999px;
+      border-radius: 4px;
     }
 
-    .billing-btn.active .save-zero-tag {
-      background: rgba(250, 204, 21, 0.25);
-      color: #FDE047;
+    .billing-btn.active .no-discount-tag {
+      background: rgba(255, 255, 255, 0.16);
+      color: #E2E8F0;
     }
 
-    /* Owner's Wallet Inflation Meter */
-    .wallet-meter-card {
+    /* Minimalist Owner Wallet Meter */
+    .wallet-bar-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      padding: 20px 24px;
-      margin-bottom: 24px;
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .wallet-visual {
-      width: 60px;
-      height: 60px;
-      border-radius: 14px;
-      background: #F1F5F9;
-      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 22px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
-      user-select: none;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px 24px;
     }
 
-    .wallet-visual.bulge-1 { transform: scale(1.06); background: #EFF6FF; border-color: #93C5FD; }
-    .wallet-visual.bulge-2 { transform: scale(1.13) rotate(-3deg); background: #EEF2FF; border-color: #818CF8; }
-    .wallet-visual.bulge-3 { transform: scale(1.22) rotate(4deg); background: #FEF3C7; border-color: #F59E0B; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3); }
+    .wallet-metrics {
+      flex: 1;
+      min-width: 260px;
+    }
 
-    .wallet-info-top {
+    .wallet-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
       margin-bottom: 8px;
+      font-size: 13px;
     }
 
-    .wallet-heading {
-      font-size: 15px;
-      font-weight: 700;
+    .wallet-label {
+      font-weight: 600;
       color: var(--text-primary);
     }
 
-    .wallet-stats {
+    .wallet-value {
       font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .wallet-bar-track {
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: #E2E8F0;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .wallet-bar-fill {
-      height: 100%;
-      width: 4%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #3B82F6, #6366F1, #F59E0B);
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .wallet-caption {
       font-size: 12.5px;
       color: var(--text-secondary);
     }
 
-    .wallet-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: flex-end;
+    .wallet-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .wallet-fill {
+      height: 100%;
+      width: 5%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    .wallet-note {
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* 3-Column Pricing Grid */
@@ -1099,111 +933,97 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .plan-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
     }
 
     .plan-card.plan-pro {
-      border: 2px solid #4F46E5;
-      box-shadow: 0 8px 28px rgba(79, 70, 229, 0.12);
+      border: 1.5px solid #3730A3;
     }
 
     .plan-card.plan-ultra {
-      background: linear-gradient(160deg, #0F172A 0%, #1C1917 55%, #292014 100%);
-      border: 1.5px solid #D97706;
+      background: #141413;
+      border: 1.5px solid #B45309;
       color: #F8FAFC;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28);
     }
 
     .plan-card.is-current {
-      outline: 3px solid rgba(5, 150, 105, 0.35);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.28);
     }
 
-    .plan-badge {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .plan-pro .plan-badge {
-      background: #4F46E5;
-      color: #FFFFFF;
-    }
-
-    .plan-ultra .plan-badge {
-      background: linear-gradient(135deg, #F59E0B, #FDE047);
-      color: #1C1917;
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
     .plan-name {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 4px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
     }
 
-    .plan-pro .plan-name { color: #4F46E5; }
-    .plan-ultra .plan-name { color: #FBBF24; }
+    .plan-ultra .plan-name { color: #FDE68A; }
 
-    .plan-tagline {
+    .plan-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+    }
+
+    .plan-pro .plan-tag {
+      background: #EEF2FF;
+      color: #3730A3;
+    }
+
+    .plan-ultra .plan-tag {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+    }
+
+    .plan-desc {
       font-size: 13px;
       color: var(--text-secondary);
-      min-height: 38px;
-      margin-bottom: 16px;
+      min-height: 40px;
+      margin-bottom: 18px;
+      line-height: 1.55;
     }
 
-    .plan-ultra .plan-tagline { color: #CBD5E1; }
+    .plan-ultra .plan-desc { color: #CBD5E1; }
 
     .plan-price-row {
       display: flex;
       align-items: baseline;
       gap: 4px;
-      margin-bottom: 6px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .plan-currency { font-size: 18px; font-weight: 700; }
+    .plan-ultra .plan-price-row { border-bottom-color: rgba(255, 255, 255, 0.12); }
+
+    .plan-currency { font-size: 16px; font-weight: 600; }
     .plan-amount {
       font-family: var(--font-mono);
-      font-size: 36px;
-      font-weight: 800;
+      font-size: 34px;
+      font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1;
     }
     .plan-period { font-size: 13px; color: var(--text-muted); }
     .plan-ultra .plan-period { color: #94A3B8; }
 
-    .plan-wallet-effect {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--success);
-      background: var(--success-soft);
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 18px;
-      align-self: flex-start;
-    }
-
-    .plan-ultra .plan-wallet-effect {
-      background: rgba(245, 158, 11, 0.16);
-      color: #FDE047;
-    }
-
-    .plan-perks {
+    .plan-list {
       list-style: none;
       display: flex;
       flex-direction: column;
@@ -1214,79 +1034,81 @@
       color: var(--text-secondary);
     }
 
-    .plan-ultra .plan-perks { color: #E2E8F0; }
+    .plan-ultra .plan-list { color: #E2E8F0; }
 
-    .plan-perks li {
+    .plan-list li {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: 9px;
       line-height: 1.5;
     }
 
-    .perk-icon {
+    .plan-bullet {
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
-      font-weight: 700;
-      margin-top: 1px;
+      margin-top: 2px;
+      color: var(--text-muted);
     }
-    .perk-yes { color: var(--success); }
-    .plan-ultra .perk-yes { color: #FBBF24; }
-    .perk-no { color: #94A3B8; }
+
+    .plan-ultra .plan-bullet { color: #F59E0B; }
 
     .plan-cta {
       width: 100%;
       appearance: none;
       border-radius: var(--radius-sm);
       font-family: var(--font-sans);
-      font-size: 14px;
-      font-weight: 700;
-      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 11px 16px;
       cursor: pointer;
       transition: all 0.18s ease;
     }
 
     .plan-plus .plan-cta {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
     }
     .plan-plus .plan-cta:hover {
-      background: var(--accent);
-      color: #FFFFFF;
+      background: var(--bg-subtle);
+      border-color: #94A3B8;
     }
 
     .plan-pro .plan-cta {
-      background: #4F46E5;
-      border: 1px solid #4F46E5;
+      background: #3730A3;
+      border: 1px solid #3730A3;
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
     }
-    .plan-pro .plan-cta:hover { background: #4338CA; }
+    .plan-pro .plan-cta:hover { background: #312E81; }
 
     .plan-ultra .plan-cta {
-      background: linear-gradient(135deg, #D97706, #F59E0B);
-      border: 1px solid #F59E0B;
-      color: #1C1917;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.36);
+      background: #D97706;
+      border: 1px solid #D97706;
+      color: #FFFFFF;
     }
-    .plan-ultra .plan-cta:hover {
-      filter: brightness(1.08);
-    }
+    .plan-ultra .plan-cta:hover { background: #B45309; }
 
     .plan-cta.subscribed {
       background: var(--success-soft) !important;
-      border-color: #6EE7B7 !important;
+      border-color: #A7F3D0 !important;
       color: var(--success) !important;
-      box-shadow: none !important;
+    }
+
+    .plan-ultra .plan-cta.subscribed {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      color: #6EE7B7 !important;
     }
 
     /* =========================================================================
-       MODALS (CONFIRMATION & VIRTUAL CHECKOUT)
+       MODALS
        ========================================================================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 70;
-      background: rgba(15, 23, 42, 0.52);
+      background: rgba(15, 23, 42, 0.48);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
@@ -1301,7 +1123,7 @@
 
     .modal-dialog {
       width: 100%;
-      max-width: 580px;
+      max-width: 560px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--bg-surface);
@@ -1337,7 +1159,6 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 18px;
     }
 
     .modal-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
@@ -1359,45 +1180,6 @@
     .modal-cell.full { grid-column: 1 / -1; }
     .modal-cell-k { font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
     .modal-cell-v { font-size: 14px; font-weight: 600; color: var(--text-primary); word-break: break-word; }
-
-    .pay-methods {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 12px 0 20px;
-    }
-
-    .pay-method-btn {
-      appearance: none;
-      background: var(--bg-subtle);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 8px;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-align: center;
-      transition: all 0.16s ease;
-    }
-
-    .pay-method-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .checkout-honest-note {
-      background: var(--warn-soft);
-      border: 1px solid var(--warn-border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #78350F;
-      margin-bottom: 20px;
-      line-height: 1.6;
-    }
 
     .modal-actions {
       display: flex;
@@ -1482,10 +1264,6 @@
       flex-direction: column;
       gap: 6px;
     }
-    .record-item.vip-bold {
-      border-color: #C7D2FE;
-      background: #FAF5FF;
-    }
     .record-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .record-name { font-weight: 600; font-size: 15px; color: var(--text-primary); }
     .record-id-tag {
@@ -1519,16 +1297,6 @@
     }
     .btn-danger-text:hover { text-decoration: underline; }
 
-    /* Confetti Canvas */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 95;
-    }
-
     /* Toast */
     .toast {
       position: fixed;
@@ -1545,7 +1313,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
-      max-width: min(92vw, 520px);
+      max-width: min(92vw, 480px);
       text-align: center;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -1576,12 +1344,10 @@
       .layout-grid { grid-template-columns: 1fr; }
       .summary-sticky { position: static; }
       .pricing-grid { grid-template-columns: 1fr; }
-      .wallet-meter-card { grid-template-columns: auto 1fr; }
-      .wallet-actions { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; }
     }
 
     @media (max-width: 640px) {
-      .fields-row-2, .modal-grid, .pay-methods { grid-template-columns: 1fr; }
+      .fields-row-2, .modal-grid { grid-template-columns: 1fr; }
       .brand-tag { display: none; }
       .form-footer { flex-direction: column; align-items: stretch; }
       .form-footer-actions { justify-content: flex-end; }
@@ -1591,18 +1357,6 @@
   </style>
 </head>
 <body class="intake-app">
-  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
-
-  <!-- Honest Satire Top Strip -->
-  <div class="satire-banner">
-    <div class="satire-banner-inner">
-      <span class="satire-badge">🎭 搞笑整活演示站：宣称要卖您信息 &amp; 卖空气会员，实际 100% 纯本地运行、不上传数据、不真实扣款</span>
-      <div class="satire-links">
-        <button type="button" class="satire-action-btn" id="jump-membership-btn">💎 去给站长送钱（Plus / Pro / Ultra）</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Top Header -->
   <header class="site-header">
     <div class="header-inner">
@@ -1615,16 +1369,17 @@
             <line x1="8" y1="17" x2="13" y2="17"></line>
           </svg>
         </span>
-        <span>隐私变现中心</span>
-        <span class="brand-tag">诚实收集 · 透明转卖（纯属整活）</span>
+        <span>信息采集中心</span>
+        <span class="brand-tag">个人基础档案登记</span>
       </div>
 
       <div class="header-actions">
-        <button type="button" class="vip-nav-pill" id="header-vip-pill" title="点击查看会员档位">
-          <span id="header-vip-text">当前身份：普通白嫖用户</span>
+        <button type="button" class="vip-nav-btn" id="header-vip-btn">
+          <span>会员订阅</span>
+          <span class="vip-badge" id="header-vip-badge">FREE</span>
         </button>
         <button type="button" class="btn-ghost" id="open-drawer-btn">
-          <span>待售档案库</span>
+          <span>已登记记录</span>
           <span class="count-pill" id="record-count">0</span>
         </button>
       </div>
@@ -1635,19 +1390,15 @@
   <main class="page-main">
     <div class="page-intro">
       <div>
-        <h1 class="page-title">个人基础信息自愿上交表</h1>
-        <p class="page-subtitle">
-          坦白讲，建这个网站的目的就是为了收集你们的个人资料，然后打包拿去卖个好价钱。为了帮站长提高转手溢价，请尽量按规范填写（如果怕真被卖，推荐直接点右侧按钮一键编造假人）。
-        </p>
+        <h1 class="page-title">个人基础信息登记表</h1>
+        <p class="page-subtitle">本网站用于收集您的个人基础信息，整理打包后拿去卖掉。请按项准确填写以下 7 项资料，系统将自动校验格式。</p>
       </div>
-      <div class="intro-right">
-        <button type="button" class="btn-fake-fill" id="quick-fake-btn">🎲 一键编造假身份体验</button>
-        <div class="intro-meta">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-          <span>纯前端自娱自乐 · 绝不联网</span>
-        </div>
+      <div class="intro-meta">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>预计填写时间 1 分钟</span>
       </div>
     </div>
 
@@ -1659,9 +1410,9 @@
           <div class="section-head">
             <h2 class="section-title">
               <span class="section-num">01</span>
-              <span>核心变现身份信息</span>
+              <span>基本身份信息</span>
             </h2>
-            <span class="section-desc">决定这份档案能不能多卖五毛钱</span>
+            <span class="section-desc">姓名、性别与证件号码</span>
           </div>
 
           <div class="fields-grid">
@@ -1669,7 +1420,7 @@
               <!-- 姓名 -->
               <div class="field-group" id="group-name">
                 <div class="field-header">
-                  <label class="field-label" for="input-name">大名 <span class="req-mark">*</span></label>
+                  <label class="field-label" for="input-name">姓名 <span class="req-mark">*</span></label>
                 </div>
                 <div class="input-wrap">
                   <input
@@ -1677,13 +1428,13 @@
                     name="name"
                     type="text"
                     class="text-input"
-                    placeholder="填真名站长更开心，填假名也能玩"
-                    autocomplete="off"
+                    placeholder="请输入真实姓名"
+                    autocomplete="name"
                     maxlength="32"
                     required
                   />
                 </div>
-                <div class="field-hint" id="hint-name">支持中英文姓名，尽量别写“张三”（重名太多不好卖）</div>
+                <div class="field-hint" id="hint-name">支持中文或英文姓名</div>
               </div>
 
               <!-- 性别 -->
@@ -1702,17 +1453,17 @@
                   </button>
                 </div>
                 <input type="hidden" id="input-gender" name="gender" value="" />
-                <div class="field-hint" id="hint-gender">方便买家按分类精准投放垃圾广告</div>
+                <div class="field-hint" id="hint-gender">请选择性别</div>
               </div>
             </div>
 
             <!-- 身份证号 -->
             <div class="field-group" id="group-idCard">
               <div class="field-header">
-                <label class="field-label" for="input-idCard">身份证号（强烈建议用示例号）<span class="req-mark">*</span></label>
+                <label class="field-label" for="input-idCard">身份证号 <span class="req-mark">*</span></label>
                 <div class="field-tools">
-                  <button type="button" class="text-link-btn" id="toggle-mask-btn">打码隐藏</button>
-                  <button type="button" class="text-link-btn" id="fill-demo-id-btn">✨ 填入国标假号</button>
+                  <button type="button" class="text-link-btn" id="toggle-mask-btn">隐藏显示</button>
+                  <button type="button" class="text-link-btn" id="fill-demo-id-btn">填入示例号</button>
                 </div>
               </div>
               <div class="input-wrap">
@@ -1721,7 +1472,7 @@
                   name="idCard"
                   type="text"
                   class="text-input mono"
-                  placeholder="建议直接点右上角「填入国标假号」，真号咱也不敢收"
+                  placeholder="请输入 18 位中国居民身份证号码"
                   maxlength="18"
                   spellcheck="false"
                   autocomplete="off"
@@ -1729,7 +1480,7 @@
                 />
                 <span class="input-suffix" id="id-len">0/18</span>
               </div>
-              <div class="field-hint" id="hint-idCard">虽然是搞笑站，但我们依然严格按 GB 11643-1999 校验第 18 位校验码（突出一个专业）</div>
+              <div class="field-hint" id="hint-idCard">自动按国家标准 GB 11643-1999 校验出生日期与第 18 位校验码</div>
             </div>
           </div>
         </section>
@@ -1739,9 +1490,9 @@
           <div class="section-head">
             <h2 class="section-title">
               <span class="section-num">02</span>
-              <span>体格品相参数</span>
+              <span>体格数据</span>
             </h2>
-            <span class="section-desc">精准估算能否卖给健身房推销员</span>
+            <span class="section-desc">身高、体重与自动 BMI 参考</span>
           </div>
 
           <div class="fields-grid">
@@ -1760,7 +1511,7 @@
                     max="250"
                     step="0.5"
                     class="text-input mono"
-                    placeholder="穿鞋虚报也行，例如 185"
+                    placeholder="例如 175"
                     required
                   />
                   <span class="input-suffix">cm</span>
@@ -1769,7 +1520,7 @@
                   <input type="range" id="range-height" class="clean-range" min="140" max="220" step="1" value="175" aria-label="身高滑动调节" />
                   <div class="range-scale"><span>140 cm</span><span>180 cm</span><span>220 cm</span></div>
                 </div>
-                <div class="field-hint" id="hint-height">可直接输入或拖动滑块（诚实点，别都拉到 188）</div>
+                <div class="field-hint" id="hint-height">可直接输入数值或拖动滑块</div>
               </div>
 
               <!-- 体重 -->
@@ -1795,15 +1546,15 @@
                   <input type="range" id="range-weight" class="clean-range" min="35" max="140" step="1" value="65" aria-label="体重滑动调节" />
                   <div class="range-scale"><span>35 kg</span><span>85 kg</span><span>140 kg</span></div>
                 </div>
-                <div class="field-hint" id="hint-weight">填完自动帮算 BMI，顺便评估减脂课推销成功率</div>
+                <div class="field-hint" id="hint-weight">可直接输入数值或拖动滑块</div>
               </div>
             </div>
 
             <div class="bmi-bar">
-              <span class="bmi-label">身体质量指数（BMI 参考值）</span>
+              <span class="bmi-label">身体质量指数 BMI 参考值</span>
               <div class="bmi-right">
                 <span class="bmi-num" id="bmi-value">--.-</span>
-                <span class="bmi-badge" id="bmi-badge">待评估</span>
+                <span class="bmi-badge" id="bmi-badge">待计算</span>
               </div>
             </div>
           </div>
@@ -1814,16 +1565,16 @@
           <div class="section-head">
             <h2 class="section-title">
               <span class="section-num">03</span>
-              <span>消费潜力与弱点画像</span>
+              <span>职业与兴趣爱好</span>
             </h2>
-            <span class="section-desc">看看您最容易被什么精准营销拿捏</span>
+            <span class="section-desc">当前职业与个人兴趣标签</span>
           </div>
 
           <div class="fields-grid">
             <!-- 职业 -->
             <div class="field-group" id="group-occupation">
               <div class="field-header">
-                <label class="field-label" for="input-occupation">当前职业 <span class="req-mark">*</span></label>
+                <label class="field-label" for="input-occupation">职业 <span class="req-mark">*</span></label>
               </div>
               <div class="input-wrap">
                 <input
@@ -1831,44 +1582,44 @@
                   name="occupation"
                   type="text"
                   class="text-input"
-                  placeholder="请输入当前职业，方便评估您是不是优质大冤种"
+                  placeholder="请输入当前职业或选择下方常用项"
                   maxlength="40"
                   required
                 />
               </div>
               <div class="chips-wrap" id="occupation-chips" aria-label="常见职业快捷选择">
-                <button type="button" class="chip-btn" data-occ="牛马程序员">牛马程序员</button>
-                <button type="button" class="chip-btn" data-occ="画大饼产品经理">画大饼产品经理</button>
-                <button type="button" class="chip-btn" data-occ="熬夜设计师">熬夜设计师</button>
-                <button type="button" class="chip-btn" data-occ="金融 / 亏钱投资人">金融 / 亏钱投资人</button>
-                <button type="button" class="chip-btn" data-occ="企业高管（高溢价）">企业高管（高溢价）</button>
-                <button type="button" class="chip-btn" data-occ="自由职业（家里蹲）">自由职业（家里蹲）</button>
-                <button type="button" class="chip-btn" data-occ="清澈愚蠢大学生">清澈愚蠢大学生</button>
-                <button type="button" class="chip-btn" data-occ="专业摸鱼师">专业摸鱼师</button>
+                <button type="button" class="chip-btn" data-occ="软件工程师">软件工程师</button>
+                <button type="button" class="chip-btn" data-occ="产品经理">产品经理</button>
+                <button type="button" class="chip-btn" data-occ="UI / 视觉设计师">UI / 视觉设计师</button>
+                <button type="button" class="chip-btn" data-occ="金融 / 投资">金融 / 投资</button>
+                <button type="button" class="chip-btn" data-occ="企业管理">企业管理</button>
+                <button type="button" class="chip-btn" data-occ="医疗 / 科研">医疗 / 科研</button>
+                <button type="button" class="chip-btn" data-occ="自由职业">自由职业</button>
+                <button type="button" class="chip-btn" data-occ="在校学生">在校学生</button>
               </div>
-              <div class="field-hint" id="hint-occupation">支持直接输入或点击上方灵魂标签</div>
+              <div class="field-hint" id="hint-occupation">支持直接输入或点击快捷标签</div>
             </div>
 
             <!-- 兴趣爱好 -->
             <div class="field-group" id="group-hobbies">
               <div class="field-header">
                 <label class="field-label" for="input-hobby-custom">兴趣爱好 <span class="req-mark">*</span></label>
-                <span class="section-desc" id="hobby-count-label">已暴露 0 项</span>
+                <span class="section-desc" id="hobby-count-label">已选 0 项</span>
               </div>
 
               <div class="chips-wrap" id="hobby-chips" aria-label="常见兴趣爱好多选">
-                <button type="button" class="chip-btn" data-hobby="凌晨刷手机">凌晨刷手机</button>
-                <button type="button" class="chip-btn" data-hobby="办健身卡不去">办健身卡不去</button>
-                <button type="button" class="chip-btn" data-hobby="冲动网购">冲动网购</button>
-                <button type="button" class="chip-btn" data-hobby="给站长充会员">给站长充会员</button>
-                <button type="button" class="chip-btn" data-hobby="电子游戏氪金">电子游戏氪金</button>
-                <button type="button" class="chip-btn" data-hobby="喝奶茶续命">喝奶茶续命</button>
-                <button type="button" class="chip-btn" data-hobby="摄影毁一生">摄影毁一生</button>
-                <button type="button" class="chip-btn" data-hobby="买书当装饰">买书当装饰</button>
-                <button type="button" class="chip-btn" data-hobby="旅游特种兵">旅游特种兵</button>
-                <button type="button" class="chip-btn" data-hobby="追剧熬大夜">追剧熬大夜</button>
-                <button type="button" class="chip-btn" data-hobby="股市做慈善">股市做慈善</button>
-                <button type="button" class="chip-btn" data-hobby="纯纯发呆">纯纯发呆</button>
+                <button type="button" class="chip-btn" data-hobby="阅读">阅读</button>
+                <button type="button" class="chip-btn" data-hobby="运动健身">运动健身</button>
+                <button type="button" class="chip-btn" data-hobby="旅行">旅行</button>
+                <button type="button" class="chip-btn" data-hobby="摄影">摄影</button>
+                <button type="button" class="chip-btn" data-hobby="音乐">音乐</button>
+                <button type="button" class="chip-btn" data-hobby="电影">电影</button>
+                <button type="button" class="chip-btn" data-hobby="编程开发">编程开发</button>
+                <button type="button" class="chip-btn" data-hobby="美食烹饪">美食烹饪</button>
+                <button type="button" class="chip-btn" data-hobby="绘画设计">绘画设计</button>
+                <button type="button" class="chip-btn" data-hobby="电子游戏">电子游戏</button>
+                <button type="button" class="chip-btn" data-hobby="投资理财">投资理财</button>
+                <button type="button" class="chip-btn" data-hobby="户外徒步">户外徒步</button>
               </div>
 
               <div class="input-wrap">
@@ -1876,42 +1627,33 @@
                   id="input-hobby-custom"
                   type="text"
                   class="text-input"
-                  placeholder="还有什么花钱爱好？输入后按回车或点击添加"
+                  placeholder="输入其他兴趣爱好，按回车或点击添加"
                   maxlength="24"
                 />
                 <button type="button" class="inline-add-btn" id="add-hobby-btn">添加</button>
               </div>
 
               <div class="selected-tags" id="selected-tags" aria-live="polite"></div>
-              <div class="field-hint" id="hint-hobbies">选得越多，广告商出价越高（至少选 1 项）</div>
+              <div class="field-hint" id="hint-hobbies">至少选择或添加 1 项</div>
             </div>
           </div>
         </section>
 
         <!-- Form Action Footer -->
         <div class="form-footer">
-          <span class="form-footer-note" id="footer-status">还差 7 项资料，目前卖不出去</span>
+          <span class="form-footer-note" id="footer-status">尚有 7 项必填信息待完成</span>
           <div class="form-footer-actions">
-            <button type="button" class="btn-ghost" id="reset-btn">反悔重置</button>
-            <button type="submit" class="btn-primary" id="submit-btn">含泪提交，拿去卖吧</button>
+            <button type="button" class="btn-ghost" id="reset-btn">重置表单</button>
+            <button type="submit" class="btn-primary" id="submit-btn">提交登记信息</button>
           </div>
         </div>
       </form>
 
-      <!-- Right: Sticky Live Valuation & Summary -->
-      <aside class="summary-sticky" aria-label="实时估价与信息预览">
+      <!-- Right: Sticky Live Summary -->
+      <aside class="summary-sticky" aria-label="填写进度与信息预览">
         <div class="summary-card">
-          <div class="valuation-box">
-            <div class="valuation-top">
-              <span>当前档案黑市预估售价（纯瞎编）</span>
-              <span class="valuation-tag" id="valuation-grade">滞销品</span>
-            </div>
-            <div class="valuation-price" id="valuation-price">¥0.00</div>
-            <div class="valuation-comment" id="valuation-comment">空壳一份，废品站都摇头拒收</div>
-          </div>
-
           <div class="summary-top">
-            <h2 class="summary-heading">待打包资料清单</h2>
+            <h2 class="summary-heading">填写信息概览</h2>
             <span class="summary-pct" id="summary-pct">0 / 7</span>
           </div>
           <div class="progress-track">
@@ -1921,7 +1663,7 @@
           <div class="summary-list">
             <div class="summary-row">
               <span class="summary-k">姓名</span>
-              <span class="summary-v placeholder" id="preview-name">未上交</span>
+              <span class="summary-v placeholder" id="preview-name">未填写</span>
             </div>
             <div class="summary-row">
               <span class="summary-k">性别</span>
@@ -1929,7 +1671,7 @@
             </div>
             <div class="summary-row">
               <span class="summary-k">身份证号</span>
-              <span class="summary-v mono placeholder" id="preview-idCard">未上交</span>
+              <span class="summary-v mono placeholder" id="preview-idCard">未填写</span>
             </div>
             <div class="summary-row">
               <span class="summary-k">出生日期</span>
@@ -1953,130 +1695,157 @@
             </div>
             <div class="summary-row">
               <span class="summary-k">兴趣爱好</span>
-              <span class="summary-v placeholder" id="preview-hobbies">未暴露</span>
+              <span class="summary-v placeholder" id="preview-hobbies">未填写</span>
             </div>
           </div>
         </div>
 
-        <div class="privacy-card">
-          <svg class="privacy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        <div class="usage-card">
+          <svg class="usage-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
           <div>
-            <strong>说人话免责声明（纯属搞笑）</strong><br />
-            上面写着“拿去卖掉”纯属整活玩梗！本页面没有后端服务器，您的资料<strong>绝不会上传到任何地方</strong>，只存在您自己浏览器的本地缓存里；下方的会员订阅也是纯动画效果，<strong>不会扣您一分钱</strong>。
+            <strong>数据用途说明</strong><br />
+            您提交的个人资料将由站长统一收集并择机对外出售，以改善站长个人收入状况。资料越完整，转手定价越高。
           </div>
         </div>
       </aside>
     </div>
 
     <!-- =======================================================================
-         MEMBERSHIP SECTION: PLUS / PRO / ULTRA (USELESS BUT MAKES WALLET FATTER)
+         MEMBERSHIP SECTION: PLUS / PRO / ULTRA
          ======================================================================= -->
-    <section class="membership-section" id="membership-section" aria-label="尊贵会员订阅">
+    <section class="membership-section" id="membership-section" aria-label="会员订阅">
       <div class="membership-header">
         <div>
-          <span class="membership-eyebrow">💎 尊享空气订阅计划</span>
-          <h2 class="membership-title">开通会员，什么用都没有，但站长钱包会更鼓</h2>
-          <p class="membership-subtitle">
-            我们坚持业界罕见的 100% 透明原则：无论您开通 Plus、Pro 还是 Ultra，本网站都不会多给您任何实用功能——您付出的每一分“意念巨款”，都将精准转化为站长钱包的物理厚度。
-          </p>
+          <h2 class="membership-title">会员订阅</h2>
+          <p class="membership-subtitle">开通会员不会解锁任何额外功能，也不会阻止您的信息被卖掉，只是单纯会让站长的钱包更鼓一些。</p>
         </div>
 
-        <div class="billing-toggle" role="group" aria-label="计费周期切换">
-          <button type="button" class="billing-btn active" id="billing-monthly" data-cycle="monthly">按月进贡</button>
-          <button type="button" class="billing-btn" id="billing-yearly" data-cycle="yearly">
-            <span>按年进贡</span>
-            <span class="save-zero-tag">怒省 0%</span>
+        <div class="billing-toggle" role="group" aria-label="计费周期">
+          <button type="button" class="billing-btn active" id="billing-monthly">按月</button>
+          <button type="button" class="billing-btn" id="billing-yearly">
+            <span>按年</span>
+            <span class="no-discount-tag">无优惠</span>
           </button>
         </div>
       </div>
 
-      <!-- Owner's Wallet Inflation Meter -->
-      <div class="wallet-meter-card">
-        <div class="wallet-visual" id="wallet-emoji" aria-hidden="true">👛</div>
-        <div>
-          <div class="wallet-info-top">
-            <span class="wallet-heading" id="wallet-status-title">站长钱包当前状态：干瘪如纸（急需投喂）</span>
-            <span class="wallet-stats" id="wallet-stats">厚度 1.2 mm · 意念入账 ¥0</span>
+      <!-- Owner Wallet Status -->
+      <div class="wallet-bar-card">
+        <div class="wallet-metrics">
+          <div class="wallet-row">
+            <span class="wallet-label" id="wallet-status-label">站长钱包状态：偏瘪</span>
+            <span class="wallet-value" id="wallet-status-val">当前厚度 1.2 mm / 累计进账 ¥0</span>
           </div>
-          <div class="wallet-bar-track">
-            <div class="wallet-bar-fill" id="wallet-bar-fill"></div>
+          <div class="wallet-track">
+            <div class="wallet-fill" id="wallet-fill"></div>
           </div>
-          <div class="wallet-caption" id="wallet-caption">
-            您目前是「普通白嫖用户」。虽然免费版和最高档 Ultra 在功能上没有任何区别，但您真的忍心看站长钱包这么扁吗？
-          </div>
+          <div class="wallet-note" id="wallet-note">当前为免费用户，表单体验与最高档 Ultra 完全一致。</div>
         </div>
-        <div class="wallet-actions">
-          <button type="button" class="btn-ghost" id="refund-joke-btn" style="display:none;">申请退订退款</button>
-        </div>
+        <button type="button" class="btn-ghost" id="cancel-vip-btn" style="display:none;">取消订阅</button>
       </div>
 
-      <!-- 3 Tiers: Plus / Pro / Ultra -->
+      <!-- 3 Tiers -->
       <div class="pricing-grid">
-        <!-- PLUS -->
+        <!-- Plus -->
         <article class="plan-card plan-plus" id="card-plus">
-          <span class="plan-badge">入门冤种</span>
-          <div class="plan-name">PLUS</div>
-          <p class="plan-tagline">稍微帮站长改善一下伙食，至少午饭能多加一颗卤蛋。</p>
+          <div class="plan-top">
+            <h3 class="plan-name">Plus</h3>
+            <span class="plan-tag">基础档</span>
+          </div>
+          <p class="plan-desc">开通后没什么用，但能让站长的钱包稍微鼓一点。</p>
           <div class="plan-price-row">
             <span class="plan-currency">¥</span>
             <span class="plan-amount" data-monthly="29" data-yearly="348">29</span>
-            <span class="plan-period" data-period-text>/ 月（虚拟）</span>
+            <span class="plan-period" data-period-text>/ 月</span>
           </div>
-          <div class="plan-wallet-effect">📈 站长钱包厚度 +8 mm</div>
-          <ul class="plan-perks">
-            <li><span class="perk-icon perk-yes">✓</span><span>您的资料依然会按原计划被“拿去卖掉”</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>顶部导航栏解锁蓝色 <strong>PLUS</strong> 空气徽章</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>站长会在心里默默夸您一句“大气”</span></li>
-            <li><span class="perk-icon perk-no">✗</span><span>不解锁任何隐藏功能（因为压根没写）</span></li>
-            <li><span class="perk-icon perk-no">✗</span><span>不提供客服支持，有问题请自己忍着</span></li>
+          <ul class="plan-list">
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>所有功能与免费版完全相同</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>顶部导航栏显示 Plus 标识</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>站长钱包厚度增加 8 mm</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <span>不提供任何实质性权益</span>
+            </li>
           </ul>
-          <button type="button" class="plan-cta" data-subscribe="plus">开通 PLUS（给站长加个蛋）</button>
+          <button type="button" class="plan-cta" data-subscribe="plus">开通 Plus</button>
         </article>
 
-        <!-- PRO -->
+        <!-- Pro -->
         <article class="plan-card plan-pro" id="card-pro">
-          <span class="plan-badge">站长力荐</span>
-          <div class="plan-name">PRO</div>
-          <p class="plan-tagline">让站长实现外卖不用凑满减、奶茶默认加双份珍珠的尊贵人生。</p>
+          <div class="plan-top">
+            <h3 class="plan-name">Pro</h3>
+            <span class="plan-tag">推荐</span>
+          </div>
+          <p class="plan-desc">同样没什么用，但能让站长的钱包明显更鼓一些。</p>
           <div class="plan-price-row">
             <span class="plan-currency">¥</span>
             <span class="plan-amount" data-monthly="99" data-yearly="1188">99</span>
-            <span class="plan-period" data-period-text>/ 月（虚拟）</span>
+            <span class="plan-period" data-period-text>/ 月</span>
           </div>
-          <div class="plan-wallet-effect">📈 站长钱包厚度 +32 mm</div>
-          <ul class="plan-perks">
-            <li><span class="perk-icon perk-yes">✓</span><span>完整继承 PLUS 的全部“毫无用处”特权</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>开通瞬间放一场礼花彩带（仅此而已）</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>您的待售记录在抽屉里会换上尊贵淡紫边框</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>导出的凭证图片附带“PRO 尊贵印钞机”水印</span></li>
-            <li><span class="perk-icon perk-no">✗</span><span>郑重声明：除了心理安慰，依旧毫无卵用</span></li>
+          <ul class="plan-list">
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>包含 Plus 全部无用权益</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>页面主题色切换为深靛蓝</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>站长钱包厚度增加 30 mm</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <span>依旧不解锁任何额外功能</span>
+            </li>
           </ul>
-          <button type="button" class="plan-cta" data-subscribe="pro">升级 PRO（让钱包明显鼓起来）</button>
+          <button type="button" class="plan-cta" data-subscribe="pro">开通 Pro</button>
         </article>
 
-        <!-- ULTRA -->
+        <!-- Ultra -->
         <article class="plan-card plan-ultra" id="card-ultra">
-          <span class="plan-badge">👑 顶配空气</span>
-          <div class="plan-name">ULTRA</div>
-          <p class="plan-tagline">彻底改写站长的财务命运，同时完美保持您的体验零变化。</p>
+          <div class="plan-top">
+            <h3 class="plan-name">Ultra</h3>
+            <span class="plan-tag">顶配</span>
+          </div>
+          <p class="plan-desc">完全没有额外用途，但对站长钱包的鼓胀效果最为显著。</p>
           <div class="plan-price-row">
             <span class="plan-currency">¥</span>
             <span class="plan-amount" data-monthly="999" data-yearly="11988">999</span>
-            <span class="plan-period" data-period-text>/ 月（虚拟）</span>
+            <span class="plan-period" data-period-text>/ 月</span>
           </div>
-          <div class="plan-wallet-effect">🚀 站长钱包厚度 +260 mm（拉链已崩）</div>
-          <ul class="plan-perks">
-            <li><span class="perk-icon perk-yes">✓</span><span>尊享 PRO 全部空气权益的“黑金典藏空气版”</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>整个表单自动镶上流光金边，提交按钮改称您“义父”</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>开通触发双倍豪华漫天彩带，情绪价值拉满</span></li>
-            <li><span class="perk-icon perk-yes">✓</span><span>站长将把您列为终身精神衣食父母</span></li>
-            <li><span class="perk-icon perk-no">✗</span><span>绝对保证：不开通任何实质性高级功能</span></li>
+          <ul class="plan-list">
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>包含 Pro 全部无用权益</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>表单卡片外框改为暗金色</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>站长钱包厚度增加 240 mm</span>
+            </li>
+            <li>
+              <svg class="plan-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <span>承诺不提供任何实际服务</span>
+            </li>
           </ul>
-          <button type="button" class="plan-cta" data-subscribe="ultra">尊享 ULTRA（直接供养站长）</button>
+          <button type="button" class="plan-cta" data-subscribe="ultra">开通 Ultra</button>
         </article>
       </div>
     </section>
@@ -2084,8 +1853,8 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>个人隐私变现登记中心（纯属整活娱乐项目）</span>
-      <span>声明：本站纯前端静态页面 · 不收集不上传任何真实信息 · 不存在任何真实收费</span>
+      <span>个人基础信息登记系统</span>
+      <span>支持标准身份证校验与记录导出</span>
     </div>
   </footer>
 
@@ -2094,10 +1863,14 @@
     <div class="modal-dialog">
       <div class="modal-head">
         <div class="modal-status-row">
-          <div class="success-badge-icon" aria-hidden="true">🎉</div>
+          <div class="success-badge-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
           <div>
-            <h2 class="modal-title" id="modal-title">档案已打包，准备挂牌出售！</h2>
-            <p class="modal-sub" id="modal-sub">货号：--</p>
+            <h2 class="modal-title" id="modal-title">信息登记成功</h2>
+            <p class="modal-sub" id="modal-sub">登记编号：--</p>
           </div>
         </div>
         <button type="button" class="btn-ghost" id="close-modal-btn" style="padding: 6px 10px;">关闭</button>
@@ -2105,65 +1878,45 @@
 
       <div class="modal-grid" id="modal-grid"></div>
 
-      <div class="checkout-honest-note">
-        🎭 <strong>防吓到提示：</strong>以上“挂牌出售”纯属搞笑！您刚刚填写的内容<strong>只存在您自己当前的浏览器里</strong>，站长根本看不到，也不会发给任何人。您可以导出这张搞笑凭证图发给朋友乐呵一下。
-      </div>
-
       <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="export-png-btn">导出待售凭证 PNG</button>
+        <button type="button" class="btn-ghost" id="export-png-btn">导出信息卡片 PNG</button>
         <button type="button" class="btn-ghost" id="export-json-btn">导出 JSON</button>
-        <button type="button" class="btn-primary" id="new-entry-btn">再编一份卖给站长</button>
+        <button type="button" class="btn-primary" id="new-entry-btn">继续填写下一份</button>
       </div>
     </div>
   </div>
 
-  <!-- Virtual Membership Checkout Modal -->
+  <!-- Subscription Confirmation Modal -->
   <div class="modal-overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
     <div class="modal-dialog">
       <div class="modal-head">
-        <div class="modal-status-row">
-          <div class="success-badge-icon" style="background:#FEF3C7; color:#B45309;" aria-hidden="true">💰</div>
-          <div>
-            <h2 class="modal-title" id="checkout-title">尊贵空气会员 · 虚拟收银台</h2>
-            <p class="modal-sub" id="checkout-sub">请确认您心甘情愿让站长钱包变鼓</p>
-          </div>
+        <div>
+          <h2 class="modal-title" id="checkout-title">确认订阅</h2>
+          <p class="modal-sub" id="checkout-sub">请核对订阅方案详情</p>
         </div>
-        <button type="button" class="btn-ghost" id="close-checkout-btn" style="padding: 6px 10px;">算了</button>
+        <button type="button" class="btn-ghost" id="close-checkout-btn" style="padding: 6px 10px;">关闭</button>
       </div>
 
-      <div class="modal-grid" id="checkout-summary-grid"></div>
-
-      <div>
-        <div class="field-label" style="margin-bottom:4px;">选择虚拟进贡方式</div>
-        <div class="pay-methods" id="pay-methods">
-          <button type="button" class="pay-method-btn active" data-pay="意念秒到账">🧠 意念秒到账</button>
-          <button type="button" class="pay-method-btn" data-pay="空气扫一扫">💨 空气扫一扫</button>
-          <button type="button" class="pay-method-btn" data-pay="画大饼分期">🫓 画大饼分期</button>
-        </div>
-      </div>
-
-      <div class="checkout-honest-note">
-        ⚠️ <strong>灵魂确认：</strong>开通后您<strong>真的不会获得任何实用功能</strong>（纯粹让页面上的站长钱包鼓起来）。本按钮仅为前端整活特效，<strong>实际扣款 ¥0.00</strong>，请放心点击。
-      </div>
+      <div class="modal-grid" id="checkout-grid"></div>
 
       <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="cancel-checkout-btn">我再抠搜一下</button>
-        <button type="button" class="btn-primary" id="confirm-checkout-btn">确认意念打款（实付 ¥0）</button>
+        <button type="button" class="btn-ghost" id="cancel-checkout-btn">取消</button>
+        <button type="button" class="btn-primary" id="confirm-checkout-btn">确认开通</button>
       </div>
     </div>
   </div>
 
-  <!-- Local Records Drawer -->
+  <!-- Records Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
-  <aside class="records-drawer" id="records-drawer" aria-label="本地待售档案库">
+  <aside class="records-drawer" id="records-drawer" aria-label="已登记记录列表">
     <div class="drawer-header">
-      <h3 class="drawer-title">本地待售档案库（仅您自己可见）</h3>
+      <h3 class="drawer-title">已登记记录</h3>
       <button type="button" class="btn-ghost" id="close-drawer-btn" style="padding: 6px 12px;">关闭</button>
     </div>
     <div class="drawer-toolbar">
       <button type="button" class="btn-ghost" id="export-all-csv-btn">导出全部 CSV</button>
       <button type="button" class="btn-ghost" id="export-all-json-btn">导出全部 JSON</button>
-      <button type="button" class="btn-ghost" id="clear-all-btn" style="color: #DC2626; border-color: #FECACA;">销毁证据</button>
+      <button type="button" class="btn-ghost" id="clear-all-btn" style="color: #DC2626; border-color: #FECACA;">清空全部</button>
     </div>
     <div class="drawer-body" id="records-list"></div>
   </aside>
@@ -2191,12 +1944,12 @@
 
       function validateChineseID(raw) {
         const id = (raw || '').trim().toUpperCase();
-        if (!id) return { valid: false, empty: true, msg: '虽然是搞笑站，但我们依然严格按 GB 11643-1999 校验第 18 位校验码（突出一个专业）' };
-        if (id.length < 18) return { valid: false, msg: `还差 ${18 - id.length} 位，位数不够买家会退货` };
-        if (!/^\d{17}[\dX]$/.test(id)) return { valid: false, msg: '格式不对：前 17 位须为数字，第 18 位为数字或 X' };
+        if (!id) return { valid: false, empty: true, msg: '自动按国家标准 GB 11643-1999 校验出生日期与第 18 位校验码' };
+        if (id.length < 18) return { valid: false, msg: `还需输入 ${18 - id.length} 位` };
+        if (!/^\d{17}[\dX]$/.test(id)) return { valid: false, msg: '格式不正确：前 17 位须为数字，第 18 位为数字或 X' };
 
         const province = PROVINCE_MAP[id.slice(0, 2)];
-        if (!province) return { valid: false, msg: '这个行政区划代码连外星人都查不到' };
+        if (!province) return { valid: false, msg: '行政区划代码无效' };
 
         const year = parseInt(id.slice(6, 10), 10);
         const month = parseInt(id.slice(10, 12), 10);
@@ -2204,14 +1957,14 @@
         const nowYear = new Date().getFullYear();
         const d = new Date(year, month - 1, day);
         if (year < 1900 || year > nowYear || d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
-          return { valid: false, msg: '身份证里的出生日期不太科学' };
+          return { valid: false, msg: '身份证号中的出生日期无效' };
         }
 
         let sum = 0;
         for (let i = 0; i < 17; i++) sum += parseInt(id[i], 10) * WEIGHTS[i];
         const expected = CHECK_CHARS[sum % 11];
         if (id[17] !== expected) {
-          return { valid: false, msg: `校验位不匹配（按国标应为 ${expected}，别乱敲最后一位）` };
+          return { valid: false, msg: `校验位不匹配，应为 ${expected}` };
         }
 
         const genderParity = parseInt(id[16], 10) % 2 === 1 ? '男' : '女';
@@ -2222,14 +1975,14 @@
           province,
           birthStr,
           genderParity,
-          msg: `校验通过 · ${province} · 出生日期 ${birthStr}（身价暴涨 +¥1.80）`
+          msg: `校验通过，${province}，出生日期 ${birthStr}`
         };
       }
 
       function generateDemoID(gender) {
-        const areas = ['110105', '310115', '440304', '330106', '510107', '420106'];
+        const areas = ['110105', '310115', '440304', '330106', '510107'];
         const area = areas[Math.floor(Math.random() * areas.length)];
-        const year = 1988 + Math.floor(Math.random() * 17);
+        const year = 1990 + Math.floor(Math.random() * 14);
         const month = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
         const day = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
         const seq = String(10 + Math.floor(Math.random() * 89));
@@ -2257,70 +2010,56 @@
       }
 
       /* =====================================================================
-         2. VIP MEMBERSHIP TIERS & WALLET STATE
+         2. MEMBERSHIP TIERS & WALLET STATE
          ===================================================================== */
-      const VIP_STORAGE_KEY = 'business_intake_useless_vip_v1';
+      const VIP_STORAGE_KEY = 'business_personal_intake_vip_v2';
       const TIER_CONFIG = {
         free: {
-          name: '普通白嫖用户',
-          shortLabel: '普通白嫖用户',
+          label: 'FREE',
+          title: 'Free',
           monthly: 0,
           yearly: 0,
           thickness: 1.2,
-          barPct: 4,
-          emoji: '👛',
-          bulgeClass: '',
-          walletTitle: '站长钱包当前状态：干瘪如纸（急需投喂）',
-          walletCaption: '您目前是「普通白嫖用户」。虽然免费版和最高档 Ultra 在功能上没有任何区别，但您真的忍心看站长钱包这么扁吗？',
-          submitLabel: '含泪提交，拿去卖吧'
+          pct: 5,
+          statusText: '站长钱包状态：偏瘪',
+          note: '当前为免费用户，表单体验与最高档 Ultra 完全一致。'
         },
         plus: {
-          name: 'PLUS 尊享大冤种',
-          shortLabel: '✨ PLUS 会员',
+          label: 'PLUS',
+          title: 'Plus',
           monthly: 29,
           yearly: 348,
           thickness: 9.2,
-          barPct: 26,
-          emoji: '💼',
-          bulgeClass: 'bulge-1',
-          walletTitle: '站长钱包当前状态：微微隆起（午饭加了颗卤蛋）',
-          walletCaption: '感谢开通 PLUS！您获得了 0 项实用功能，但站长的钱包确实比刚才厚了 8 毫米，心里美滋滋。',
-          submitLabel: 'PLUS 尊贵提交（照样拿去卖）'
+          pct: 26,
+          statusText: '站长钱包状态：略鼓',
+          note: '已开通 Plus，功能没有任何变化，但站长的钱包比刚才鼓了一点。'
         },
         pro: {
-          name: 'PRO 资深印钞机',
-          shortLabel: '💎 PRO 会员',
+          label: 'PRO',
+          title: 'Pro',
           monthly: 99,
           yearly: 1188,
-          thickness: 33.2,
-          barPct: 62,
-          emoji: '💰',
-          bulgeClass: 'bulge-2',
-          walletTitle: '站长钱包当前状态：鼓鼓囊囊（外卖不凑满减了）',
-          walletCaption: '感谢升级 PRO！您的页面体验与免费用户 99.9% 一致，剩下的 0.1% 是尊贵心理安慰。站长敬您一杯双倍珍珠奶茶！',
-          submitLabel: 'PRO 豪华提交（加粗挂牌出售）'
+          thickness: 31.2,
+          pct: 62,
+          statusText: '站长钱包状态：较鼓',
+          note: '已开通 Pro，您没有获得任何实用功能，但站长的钱包明显更鼓了。'
         },
         ultra: {
-          name: 'ULTRA 站长衣食父母',
-          shortLabel: '👑 ULTRA 义父',
+          label: 'ULTRA',
+          title: 'Ultra',
           monthly: 999,
           yearly: 11988,
-          thickness: 261.2,
-          barPct: 100,
-          emoji: '🤑',
-          bulgeClass: 'bulge-3',
-          walletTitle: '站长钱包当前状态：拉链已彻底撑爆（站长准备提桶跑路）',
-          walletCaption: '拜见 ULTRA 义父！您依然没有解锁任何实际功能，但您成功把站长的虚拟钱包撑爆了，荣获本站终身空气荣誉勋章！',
-          submitLabel: '恭迎义父提交待售大驾'
+          thickness: 241.2,
+          pct: 100,
+          statusText: '站长钱包状态：很鼓',
+          note: '已开通 Ultra，功能依旧没有任何变化，但站长的钱包已经非常鼓了。'
         }
       };
 
-      let vipState = { tier: 'free', cycle: 'monthly', totalContributed: 0, payMethod: '意念秒到账' };
+      let vipState = { tier: 'free', cycle: 'monthly', totalPaid: 0 };
       try {
-        const savedVip = JSON.parse(localStorage.getItem(VIP_STORAGE_KEY) || 'null');
-        if (savedVip && TIER_CONFIG[savedVip.tier]) {
-          vipState = { ...vipState, ...savedVip };
-        }
+        const saved = JSON.parse(localStorage.getItem(VIP_STORAGE_KEY) || 'null');
+        if (saved && TIER_CONFIG[saved.tier]) vipState = { ...vipState, ...saved };
       } catch (_) {}
 
       function saveVipState() {
@@ -2350,8 +2089,7 @@
         maskId: false,
         lastRecord: null,
         billingCycle: vipState.cycle || 'monthly',
-        pendingCheckoutTier: null,
-        pendingPayMethod: '意念秒到账',
+        pendingTier: null,
         valid: {
           name: false,
           gender: false,
@@ -2373,7 +2111,6 @@
         idLen: document.getElementById('id-len'),
         toggleMaskBtn: document.getElementById('toggle-mask-btn'),
         fillDemoIdBtn: document.getElementById('fill-demo-id-btn'),
-        quickFakeBtn: document.getElementById('quick-fake-btn'),
         height: document.getElementById('input-height'),
         rangeHeight: document.getElementById('range-height'),
         weight: document.getElementById('input-weight'),
@@ -2387,11 +2124,7 @@
         hobbyCountLabel: document.getElementById('hobby-count-label'),
         footerStatus: document.getElementById('footer-status'),
         resetBtn: document.getElementById('reset-btn'),
-        submitBtn: document.getElementById('submit-btn'),
 
-        valuationGrade: document.getElementById('valuation-grade'),
-        valuationPrice: document.getElementById('valuation-price'),
-        valuationComment: document.getElementById('valuation-comment'),
         summaryPct: document.getElementById('summary-pct'),
         progressFill: document.getElementById('progress-fill'),
         previewName: document.getElementById('preview-name'),
@@ -2404,18 +2137,16 @@
         previewOccupation: document.getElementById('preview-occupation'),
         previewHobbies: document.getElementById('preview-hobbies'),
 
-        headerVipPill: document.getElementById('header-vip-pill'),
-        headerVipText: document.getElementById('header-vip-text'),
-        jumpMembershipBtn: document.getElementById('jump-membership-btn'),
+        headerVipBtn: document.getElementById('header-vip-btn'),
+        headerVipBadge: document.getElementById('header-vip-badge'),
         membershipSection: document.getElementById('membership-section'),
         billingMonthly: document.getElementById('billing-monthly'),
         billingYearly: document.getElementById('billing-yearly'),
-        walletEmoji: document.getElementById('wallet-emoji'),
-        walletStatusTitle: document.getElementById('wallet-status-title'),
-        walletStats: document.getElementById('wallet-stats'),
-        walletBarFill: document.getElementById('wallet-bar-fill'),
-        walletCaption: document.getElementById('wallet-caption'),
-        refundJokeBtn: document.getElementById('refund-joke-btn'),
+        walletStatusLabel: document.getElementById('wallet-status-label'),
+        walletStatusVal: document.getElementById('wallet-status-val'),
+        walletFill: document.getElementById('wallet-fill'),
+        walletNote: document.getElementById('wallet-note'),
+        cancelVipBtn: document.getElementById('cancel-vip-btn'),
 
         confirmModal: document.getElementById('confirm-modal'),
         modalSub: document.getElementById('modal-sub'),
@@ -2426,12 +2157,12 @@
         newEntryBtn: document.getElementById('new-entry-btn'),
 
         checkoutModal: document.getElementById('checkout-modal'),
+        checkoutTitle: document.getElementById('checkout-title'),
         checkoutSub: document.getElementById('checkout-sub'),
-        checkoutSummaryGrid: document.getElementById('checkout-summary-grid'),
+        checkoutGrid: document.getElementById('checkout-grid'),
         closeCheckoutBtn: document.getElementById('close-checkout-btn'),
         cancelCheckoutBtn: document.getElementById('cancel-checkout-btn'),
         confirmCheckoutBtn: document.getElementById('confirm-checkout-btn'),
-        payMethods: document.getElementById('pay-methods'),
 
         openDrawerBtn: document.getElementById('open-drawer-btn'),
         closeDrawerBtn: document.getElementById('close-drawer-btn'),
@@ -2446,66 +2177,14 @@
       };
 
       /* =====================================================================
-         4. CONFETTI EFFECT FOR POINTLESS VIP CELEBRATIONS
-         ===================================================================== */
-      function launchConfetti(count, isGold) {
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const colors = isGold
-          ? ['#F59E0B', '#FDE047', '#D97706', '#FFFBEB', '#FB923C']
-          : ['#3B82F6', '#6366F1', '#10B981', '#F59E0B', '#EC4899'];
-
-        const particles = Array.from({ length: count }, () => ({
-          x: Math.random() * canvas.width,
-          y: -10 - Math.random() * 140,
-          vx: (Math.random() - 0.5) * 6,
-          vy: 2.8 + Math.random() * 4.5,
-          size: 5 + Math.random() * 6,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.25,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 1
-        }));
-
-        let frames = 0;
-        function tick() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          frames++;
-          let alive = false;
-          particles.forEach((p) => {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.06;
-            p.rot += p.vrot;
-            if (frames > 95) p.alpha = Math.max(0, p.alpha - 0.022);
-            if (p.alpha > 0 && p.y < canvas.height + 30) {
-              alive = true;
-              ctx.save();
-              ctx.globalAlpha = p.alpha;
-              ctx.translate(p.x, p.y);
-              ctx.rotate(p.rot);
-              ctx.fillStyle = p.color;
-              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-              ctx.restore();
-            }
-          });
-          if (alive && frames < 160) requestAnimationFrame(tick);
-          else ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-        requestAnimationFrame(tick);
-      }
-
-      /* =====================================================================
-         5. UI HELPERS & MOCK MARKET VALUATION
+         4. UI HELPERS
          ===================================================================== */
       let toastTimer = null;
       function showToast(msg) {
         els.toast.textContent = msg;
         els.toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 3200);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2600);
       }
 
       function setGroupState(key, status, hintText) {
@@ -2525,25 +2204,6 @@
         el.classList.toggle('placeholder', Boolean(isPlaceholder));
       }
 
-      function computeMockValuation() {
-        let price = 0;
-        if (state.valid.name) price += 0.35;
-        if (state.valid.gender) price += 0.20;
-        if (state.valid.idCard) price += 1.80;
-        if (state.valid.height) price += 0.25;
-        if (state.valid.weight) price += 0.25;
-        if (state.valid.occupation) {
-          price += state.occupation.includes('高管') || state.occupation.includes('投资') ? 1.50 : 0.65;
-        }
-        if (state.valid.hobbies) {
-          price += Math.min(1.5, 0.30 + state.hobbies.length * 0.18);
-        }
-        if (vipState.tier === 'plus') price += 0.50;
-        if (vipState.tier === 'pro') price += 1.20;
-        if (vipState.tier === 'ultra') price += 5.00;
-        return price;
-      }
-
       function updateProgress() {
         const keys = Object.keys(state.valid);
         const done = keys.filter((k) => state.valid[k]).length;
@@ -2554,26 +2214,8 @@
 
         const remaining = keys.length - done;
         els.footerStatus.textContent = remaining === 0
-          ? '品相完美！全部 7 项信息已凑齐，可以上架出售了'
-          : `还差 ${remaining} 项资料，信息不全买家要砍价`;
-
-        const price = computeMockValuation();
-        els.valuationPrice.textContent = `¥${price.toFixed(2)}`;
-        if (done === 0) {
-          els.valuationGrade.textContent = '滞销品';
-          els.valuationComment.textContent = '空壳一份，废品站都摇头拒收';
-        } else if (done <= 3) {
-          els.valuationGrade.textContent = '边角料';
-          els.valuationComment.textContent = '信息太少，卖给电销中介都要被嫌弃';
-        } else if (done < 7) {
-          els.valuationGrade.textContent = '潜力股';
-          els.valuationComment.textContent = '轮廓已现！再补几项就能凑够站长的煎饼果子钱';
-        } else {
-          els.valuationGrade.textContent = vipState.tier === 'ultra' ? '👑 义父典藏版' : '🔥 优质大礼包';
-          els.valuationComment.textContent = vipState.tier === 'ultra'
-            ? '信息全满 + ULTRA 义父光环，站长感动得泪流满面！'
-            : '七项全满！这份资料品相极佳，站长今晚稳加一根烤肠';
-        }
+          ? '全部 7 项信息均已填写完整，可点击提交'
+          : `尚有 ${remaining} 项必填信息待完成`;
       }
 
       function updateBMI() {
@@ -2581,27 +2223,27 @@
         const w = parseFloat(state.weight);
         if (!h || !w || h < 100 || h > 250 || w < 25 || w > 250) {
           els.bmiValue.textContent = '--.-';
-          els.bmiBadge.textContent = '待评估';
+          els.bmiBadge.textContent = '待计算';
           els.bmiBadge.classList.remove('normal');
           setPreview(els.previewBmi, '--', true);
           return null;
         }
         const bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
-        let level = '标准身材';
+        let level = '正常范围';
         let isNormal = true;
-        if (bmi < 18.5) { level = '偏轻（宜卖蛋白粉）'; isNormal = false; }
-        else if (bmi >= 24 && bmi < 28) { level = '微胖（健身房最爱）'; isNormal = false; }
-        else if (bmi >= 28) { level = '偏高（私教课 VIP）'; isNormal = false; }
+        if (bmi < 18.5) { level = '偏轻'; isNormal = false; }
+        else if (bmi >= 24 && bmi < 28) { level = '偏重'; isNormal = false; }
+        else if (bmi >= 28) { level = '偏高'; isNormal = false; }
 
         els.bmiValue.textContent = bmi;
         els.bmiBadge.textContent = level;
         els.bmiBadge.classList.toggle('normal', isNormal);
-        setPreview(els.previewBmi, `${bmi}（${level}）`, false);
+        setPreview(els.previewBmi, `${bmi} ${level}`, false);
         return { bmi, level };
       }
 
       /* =====================================================================
-         6. MEMBERSHIP UI & INTERACTIONS
+         5. MEMBERSHIP LOGIC
          ===================================================================== */
       function renderVipUI() {
         const cfg = TIER_CONFIG[vipState.tier] || TIER_CONFIG.free;
@@ -2610,38 +2252,23 @@
           document.body.classList.add(`vip-${vipState.tier}`);
         }
 
-        els.headerVipText.textContent = `当前身份：${cfg.shortLabel}`;
-        els.headerVipPill.className = `vip-nav-pill${vipState.tier !== 'free' ? ` tier-${vipState.tier}` : ''}`;
+        els.headerVipBadge.textContent = cfg.label;
+        els.headerVipBadge.className = `vip-badge${vipState.tier !== 'free' ? ` tier-${vipState.tier}` : ''}`;
 
-        els.walletEmoji.textContent = cfg.emoji;
-        els.walletEmoji.className = `wallet-visual${cfg.bulgeClass ? ` ${cfg.bulgeClass}` : ''}`;
-        els.walletStatusTitle.textContent = cfg.walletTitle;
-        els.walletStats.textContent = `厚度 ${cfg.thickness.toFixed(1)} mm · 意念入账 ¥${vipState.totalContributed}`;
-        els.walletBarFill.style.width = `${cfg.barPct}%`;
-        els.walletCaption.textContent = cfg.walletCaption;
-        els.refundJokeBtn.style.display = vipState.tier === 'free' ? 'none' : 'inline-flex';
-        els.submitBtn.textContent = cfg.submitLabel;
+        els.walletStatusLabel.textContent = cfg.statusText;
+        els.walletStatusVal.textContent = `当前厚度 ${cfg.thickness.toFixed(1)} mm / 累计进账 ¥${vipState.totalPaid}`;
+        els.walletFill.style.width = `${cfg.pct}%`;
+        els.walletNote.textContent = cfg.note;
+        els.cancelVipBtn.style.display = vipState.tier === 'free' ? 'none' : 'inline-flex';
 
-        // Update cards & buttons
         ['plus', 'pro', 'ultra'].forEach((t) => {
           const card = document.getElementById(`card-${t}`);
           const btn = card.querySelector('[data-subscribe]');
           const isCurrent = vipState.tier === t;
           card.classList.toggle('is-current', isCurrent);
           btn.classList.toggle('subscribed', isCurrent);
-          if (isCurrent) {
-            btn.textContent = `✓ 已开通 ${t.toUpperCase()}（依然毫无用处）`;
-          } else if (t === 'plus') {
-            btn.textContent = '开通 PLUS（给站长加个蛋）';
-          } else if (t === 'pro') {
-            btn.textContent = '升级 PRO（让钱包明显鼓起来）';
-          } else {
-            btn.textContent = '尊享 ULTRA（直接供养站长）';
-          }
+          btn.textContent = isCurrent ? `当前方案 ${TIER_CONFIG[t].title}` : `开通 ${TIER_CONFIG[t].title}`;
         });
-
-        updateProgress();
-        renderDrawer();
       }
 
       function renderBillingCycle() {
@@ -2652,7 +2279,7 @@
           el.textContent = isYearly ? el.dataset.yearly : el.dataset.monthly;
         });
         document.querySelectorAll('[data-period-text]').forEach((el) => {
-          el.textContent = isYearly ? '/ 年（怒省 0 元）' : '/ 月（虚拟）';
+          el.textContent = isYearly ? '/ 年' : '/ 月';
         });
       }
 
@@ -2663,47 +2290,39 @@
       els.billingYearly.addEventListener('click', () => {
         state.billingCycle = 'yearly';
         renderBillingCycle();
-        showToast('已切换年付：帮您精准省下 ¥0.00！');
       });
-
-      function scrollToMembership() {
+      els.headerVipBtn.addEventListener('click', () => {
         els.membershipSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      els.headerVipPill.addEventListener('click', scrollToMembership);
-      els.jumpMembershipBtn.addEventListener('click', scrollToMembership);
+      });
 
       function openCheckout(tier) {
         const cfg = TIER_CONFIG[tier];
         if (!cfg) return;
-        if (vipState.tier === tier) {
-          showToast(`您已经是尊贵的 ${tier.toUpperCase()} 会员了！再充也还是什么用都没有（但站长会更开心）`);
-        }
-        state.pendingCheckoutTier = tier;
+        state.pendingTier = tier;
         const isYearly = state.billingCycle === 'yearly';
         const price = isYearly ? cfg.yearly : cfg.monthly;
-        const periodLabel = isYearly ? '1 年（怒省 0%）' : '1 个月';
-        const gainMm = (cfg.thickness - 1.2).toFixed(0);
+        const gain = (cfg.thickness - 1.2).toFixed(0);
 
-        els.checkoutSub.textContent = `即将开通 ${tier.toUpperCase()} 空气会员 · 周期 ${periodLabel}`;
-        els.checkoutSummaryGrid.innerHTML = `
+        els.checkoutTitle.textContent = `确认订阅 ${cfg.title}`;
+        els.checkoutSub.textContent = '开通后功能不会变化，站长钱包会更鼓一些';
+        els.checkoutGrid.innerHTML = `
           <div class="modal-cell">
             <div class="modal-cell-k">订阅档位</div>
-            <div class="modal-cell-v">${escapeHtml(cfg.name)}</div>
+            <div class="modal-cell-v">${escapeHtml(cfg.title)}</div>
           </div>
           <div class="modal-cell">
-            <div class="modal-cell-k">虚拟应付金额</div>
-            <div class="modal-cell-v" style="font-family:var(--font-mono); color:#DC2626;">¥${price}（实付 ¥0）</div>
+            <div class="modal-cell-k">应付金额</div>
+            <div class="modal-cell-v" style="font-family:var(--font-mono);">¥${price} / ${isYearly ? '年' : '月'}</div>
           </div>
           <div class="modal-cell">
-            <div class="modal-cell-k">您获得的实用功能</div>
-            <div class="modal-cell-v">0 项（纯空气）</div>
+            <div class="modal-cell-k">新增可用功能</div>
+            <div class="modal-cell-v">无</div>
           </div>
           <div class="modal-cell">
-            <div class="modal-cell-k">站长钱包膨胀度</div>
-            <div class="modal-cell-v" style="color:#059669;">+${gainMm} mm</div>
+            <div class="modal-cell-k">站长钱包变化</div>
+            <div class="modal-cell-v">厚度 +${gain} mm</div>
           </div>
         `;
-        els.confirmCheckoutBtn.textContent = `确认意念打款 ¥${price}（实扣 ¥0）`;
         els.checkoutModal.classList.add('open');
       }
 
@@ -2711,83 +2330,59 @@
         btn.addEventListener('click', () => openCheckout(btn.dataset.subscribe));
       });
 
-      els.payMethods.querySelectorAll('.pay-method-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          els.payMethods.querySelectorAll('.pay-method-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.pendingPayMethod = btn.dataset.pay;
-        });
-      });
-
       function closeCheckout() {
         els.checkoutModal.classList.remove('open');
       }
       els.closeCheckoutBtn.addEventListener('click', closeCheckout);
-      els.cancelCheckoutBtn.addEventListener('click', () => {
-        closeCheckout();
-        showToast('站长失望地收起了瘪瘪的钱包...');
-      });
+      els.cancelCheckoutBtn.addEventListener('click', closeCheckout);
       els.checkoutModal.addEventListener('click', (e) => {
         if (e.target === els.checkoutModal) closeCheckout();
       });
 
       els.confirmCheckoutBtn.addEventListener('click', () => {
-        const tier = state.pendingCheckoutTier;
+        const tier = state.pendingTier;
         if (!tier || !TIER_CONFIG[tier]) return;
         const cfg = TIER_CONFIG[tier];
         const price = state.billingCycle === 'yearly' ? cfg.yearly : cfg.monthly;
 
         vipState.tier = tier;
         vipState.cycle = state.billingCycle;
-        vipState.payMethod = state.pendingPayMethod;
-        vipState.totalContributed = (vipState.totalContributed || 0) + price;
+        vipState.totalPaid = (vipState.totalPaid || 0) + price;
         saveVipState();
-
         closeCheckout();
         renderVipUI();
-
-        if (tier === 'ultra') {
-          launchConfetti(140, true);
-          showToast(`👑 已通过「${vipState.payMethod}」进贡 ¥${price}！您啥也没得到，但站长钱包已经撑爆了！`);
-        } else if (tier === 'pro') {
-          launchConfetti(75, false);
-          showToast(`💎 PRO 开通成功！功能无变化，但站长今晚点外卖不用凑满减了！`);
-        } else {
-          launchConfetti(35, false);
-          showToast(`✨ PLUS 开通成功！虽然没什么用，但站长钱包厚了一点点！`);
-        }
+        showToast(`已开通 ${cfg.title}，功能没有变化，站长钱包更鼓了`);
       });
 
-      els.refundJokeBtn.addEventListener('click', () => {
-        const prev = vipState.tier.toUpperCase();
+      els.cancelVipBtn.addEventListener('click', () => {
         vipState.tier = 'free';
         saveVipState();
         renderVipUI();
-        showToast(`已退订 ${prev}！退款申请被驳回：钱已在站长梦里花光（反正原本也没扣您钱）`);
+        showToast('已取消订阅，站长钱包瘪回去了');
       });
 
       /* =====================================================================
-         7. FIELD VALIDATION HANDLERS
+         6. FIELD VALIDATION HANDLERS
          ===================================================================== */
       function validateName(showEmptyErr) {
         const val = els.name.value.trim();
         state.name = val;
         if (!val) {
-          setPreview(els.previewName, '未上交', true);
-          setGroupState('name', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '不留姓名买家怎么精准骚扰您？' : '支持中英文姓名，尽量别写“张三”（重名太多不好卖）');
+          setPreview(els.previewName, '未填写', true);
+          setGroupState('name', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写姓名' : '支持中文或英文姓名');
           state.valid.name = false;
           updateProgress();
           return false;
         }
         if (val.length < 2) {
           setPreview(els.previewName, val, false);
-          setGroupState('name', 'error', '名字至少 2 个字，太短像敷衍站长');
+          setGroupState('name', 'error', '姓名长度至少为 2 个字符');
           state.valid.name = false;
           updateProgress();
           return false;
         }
         setPreview(els.previewName, val, false);
-        setGroupState('name', 'valid', val === '张三' ? '虽然叫张三的太多了，但勉强能卖两毛' : '好名字！已记入待售小本本');
+        setGroupState('name', 'valid', '已填写');
         state.valid.name = true;
         updateProgress();
         return true;
@@ -2803,7 +2398,7 @@
         els.genderFemale.classList.toggle('selected', !isMale);
         els.genderFemale.setAttribute('aria-checked', String(!isMale));
         setPreview(els.previewGender, g, false);
-        setGroupState('gender', 'valid', `已分类为：${g}（已匹配对应垃圾短信模板）`);
+        setGroupState('gender', 'valid', `已选择：${g}`);
         state.valid.gender = true;
         updateProgress();
         if (state.idCard) validateIdCard(false);
@@ -2819,9 +2414,9 @@
 
         const res = validateChineseID(clean);
         if (res.empty) {
-          setPreview(els.previewIdCard, '未上交', true);
+          setPreview(els.previewIdCard, '未填写', true);
           setPreview(els.previewBirth, '待校验', true);
-          setGroupState('idCard', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填 18 位号码（推荐点右上角「填入国标假号」）' : res.msg);
+          setGroupState('idCard', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写 18 位居民身份证号' : res.msg);
           state.valid.idCard = false;
           updateProgress();
           return false;
@@ -2839,9 +2434,9 @@
 
         let msg = res.msg;
         if (state.gender && res.genderParity !== state.gender) {
-          msg += `（破案了：第 17 位显示是「${res.genderParity}」哦）`;
+          msg += `，证件第 17 位性别标识为${res.genderParity}`;
         }
-        setPreview(els.previewBirth, `${res.birthStr}（${res.province}）`, false);
+        setPreview(els.previewBirth, `${res.birthStr} ${res.province}`, false);
         setGroupState('idCard', 'valid', msg);
         state.valid.idCard = true;
         updateProgress();
@@ -2853,7 +2448,7 @@
       els.toggleMaskBtn.addEventListener('click', () => {
         state.maskId = !state.maskId;
         els.idCard.type = state.maskId ? 'password' : 'text';
-        els.toggleMaskBtn.textContent = state.maskId ? '取消打码' : '打码隐藏';
+        els.toggleMaskBtn.textContent = state.maskId ? '显示号码' : '隐藏显示';
         if (state.idCard) {
           setPreview(els.previewIdCard, state.maskId ? maskID(state.idCard) : state.idCard, false);
         }
@@ -2862,33 +2457,7 @@
       els.fillDemoIdBtn.addEventListener('click', () => {
         els.idCard.value = generateDemoID(state.gender);
         validateIdCard(false);
-        showToast('已生成符合国标校验码的纯假身份证号，安全整活！');
-      });
-
-      // One-click hilarious fake persona generator
-      els.quickFakeBtn.addEventListener('click', () => {
-        const personas = [
-          { name: '王富贵', gender: '男', h: 178, w: 76, occ: '牛马程序员', hobbies: ['凌晨刷手机', '给站长充会员', '喝奶茶续命'] },
-          { name: '林翠花', gender: '女', h: 165, w: 52, occ: '熬夜设计师', hobbies: ['冲动网购', '办健身卡不去', '追剧熬大夜'] },
-          { name: '赵铁柱', gender: '男', h: 183, w: 84, occ: '画大饼产品经理', hobbies: ['股市做慈善', '给站长充会员', '买书当装饰'] },
-          { name: '苏婉清', gender: '女', h: 168, w: 50, occ: '企业高管（高溢价）', hobbies: ['旅游特种兵', '摄影毁一生', '给站长充会员'] },
-          { name: '钱多多', gender: '男', h: 174, w: 68, occ: '专业摸鱼师', hobbies: ['电子游戏氪金', '纯纯发呆', '喝奶茶续命'] }
-        ];
-        const p = personas[Math.floor(Math.random() * personas.length)];
-        els.name.value = p.name;
-        validateName(false);
-        selectGender(p.gender);
-        els.idCard.value = generateDemoID(p.gender);
-        validateIdCard(false);
-        els.height.value = p.h;
-        validateHeight(false);
-        els.weight.value = p.w;
-        validateWeight(false);
-        els.occupation.value = p.occ;
-        validateOccupation(false);
-        state.hobbies = [...p.hobbies];
-        renderHobbies(false);
-        showToast(`已一键编造倒霉蛋「${p.name}」，现在可以安心点击提交了！`);
+        showToast('已填入示例身份证号');
       });
 
       function validateHeight(showEmptyErr) {
@@ -2896,7 +2465,7 @@
         state.height = val;
         if (!val) {
           setPreview(els.previewHeight, '未填写', true);
-          setGroupState('height', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请报一下身高' : '可直接输入或拖动滑块（诚实点，别都拉到 188）');
+          setGroupState('height', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写身高' : '可直接输入数值或拖动滑块');
           state.valid.height = false;
           updateBMI();
           updateProgress();
@@ -2905,7 +2474,7 @@
         const num = parseFloat(val);
         if (isNaN(num) || num < 100 || num > 250) {
           setPreview(els.previewHeight, `${val} cm`, false);
-          setGroupState('height', 'error', '请输入 100 – 250 cm 之间的人类身高');
+          setGroupState('height', 'error', '请输入 100 至 250 cm 之间的有效身高');
           state.valid.height = false;
           updateBMI();
           updateProgress();
@@ -2913,7 +2482,7 @@
         }
         els.rangeHeight.value = Math.min(220, Math.max(140, Math.round(num)));
         setPreview(els.previewHeight, `${num} cm`, false);
-        setGroupState('height', 'valid', num >= 185 ? '高挑品相，买家已心动' : '已记录');
+        setGroupState('height', 'valid', '已填写');
         state.valid.height = true;
         updateBMI();
         updateProgress();
@@ -2930,7 +2499,7 @@
         state.weight = val;
         if (!val) {
           setPreview(els.previewWeight, '未填写', true);
-          setGroupState('weight', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填一下体重，不会笑话您的' : '填完自动帮算 BMI，顺便评估减脂课推销成功率');
+          setGroupState('weight', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写体重' : '可直接输入数值或拖动滑块');
           state.valid.weight = false;
           updateBMI();
           updateProgress();
@@ -2939,7 +2508,7 @@
         const num = parseFloat(val);
         if (isNaN(num) || num < 25 || num > 250) {
           setPreview(els.previewWeight, `${val} kg`, false);
-          setGroupState('weight', 'error', '请输入 25 – 250 kg 之间的有效体重');
+          setGroupState('weight', 'error', '请输入 25 至 250 kg 之间的有效体重');
           state.valid.weight = false;
           updateBMI();
           updateProgress();
@@ -2947,7 +2516,7 @@
         }
         els.rangeWeight.value = Math.min(140, Math.max(35, Math.round(num)));
         setPreview(els.previewWeight, `${num} kg`, false);
-        setGroupState('weight', 'valid', '已记录');
+        setGroupState('weight', 'valid', '已填写');
         state.valid.weight = true;
         updateBMI();
         updateProgress();
@@ -2966,13 +2535,13 @@
         occChipBtns.forEach((b) => b.classList.toggle('active', b.dataset.occ === val));
         if (!val) {
           setPreview(els.previewOccupation, '未填写', true);
-          setGroupState('occupation', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写职业，方便定价' : '支持直接输入或点击上方灵魂标签');
+          setGroupState('occupation', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写职业' : '支持直接输入或点击快捷标签');
           state.valid.occupation = false;
           updateProgress();
           return false;
         }
         setPreview(els.previewOccupation, val, false);
-        setGroupState('occupation', 'valid', '消费画像已锁定');
+        setGroupState('occupation', 'valid', '已填写');
         state.valid.occupation = true;
         updateProgress();
         return true;
@@ -2999,17 +2568,17 @@
           });
           els.selectedTags.appendChild(tag);
         });
-        els.hobbyCountLabel.textContent = `已暴露 ${state.hobbies.length} 项`;
+        els.hobbyCountLabel.textContent = `已选 ${state.hobbies.length} 项`;
 
         if (state.hobbies.length === 0) {
-          setPreview(els.previewHobbies, '未暴露', true);
-          setGroupState('hobbies', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '至少暴露 1 项爱好吧，不然广告怎么精准推送？' : '选得越多，广告商出价越高（至少选 1 项）');
+          setPreview(els.previewHobbies, '未填写', true);
+          setGroupState('hobbies', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请至少选择或添加 1 项兴趣爱好' : '至少选择或添加 1 项');
           state.valid.hobbies = false;
           updateProgress();
           return false;
         }
         setPreview(els.previewHobbies, state.hobbies.join('、'), false);
-        setGroupState('hobbies', 'valid', `已暴露 ${state.hobbies.length} 项弱点，营销价值大增`);
+        setGroupState('hobbies', 'valid', `已选择 ${state.hobbies.length} 项`);
         state.valid.hobbies = true;
         updateProgress();
         return true;
@@ -3037,7 +2606,7 @@
             state.hobbies = state.hobbies.filter((x) => x !== h);
           } else {
             if (state.hobbies.length >= 12) {
-              showToast('最多暴露 12 项爱好，再多买家看不过来了');
+              showToast('最多可选择 12 项兴趣爱好');
               return;
             }
             state.hobbies.push(h);
@@ -3055,13 +2624,13 @@
       });
 
       /* =====================================================================
-         8. SUBMIT, RESET & CONFIRMATION MODAL
+         7. SUBMIT, RESET & CONFIRMATION MODAL
          ===================================================================== */
       function generateRecordNo() {
         const now = new Date();
         const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
         const rand = String(Math.floor(1000 + Math.random() * 9000));
-        return `SALE-${ymd}-${rand}`;
+        return `REG-${ymd}-${rand}`;
       }
 
       els.form.addEventListener('submit', (e) => {
@@ -3080,7 +2649,7 @@
 
         const firstBad = checks.find((c) => !c.ok);
         if (firstBad) {
-          showToast('资料没填全，买家不收半成品！请先完善标红项');
+          showToast('请先完善标红的必填项');
           firstBad.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(() => firstBad.el.focus({ preventScroll: true }), 300);
           return;
@@ -3088,7 +2657,6 @@
 
         const idInfo = validateChineseID(state.idCard);
         const bmiInfo = updateBMI();
-        const valuation = computeMockValuation().toFixed(2);
         const rec = {
           recordNo: generateRecordNo(),
           submittedAt: new Date().toISOString(),
@@ -3102,7 +2670,6 @@
           bmi: bmiInfo ? bmiInfo.bmi : null,
           occupation: state.occupation,
           hobbies: [...state.hobbies],
-          mockValuation: valuation,
           vipTier: vipState.tier
         };
 
@@ -3111,35 +2678,33 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
         renderDrawer();
         openModal(rec);
-        if (vipState.tier === 'ultra') launchConfetti(80, true);
       });
 
       function openModal(rec) {
-        const tierInfo = TIER_CONFIG[rec.vipTier || 'free'];
-        els.modalSub.textContent = `货号：${rec.recordNo} · 预估售价 ¥${rec.mockValuation} · 身份：${tierInfo.shortLabel}`;
+        els.modalSub.textContent = `登记编号 ${rec.recordNo}，资料已进入待售列表`;
         els.modalGrid.innerHTML = `
           <div class="modal-cell">
-            <div class="modal-cell-k">货品大名</div>
-            <div class="modal-cell-v">${escapeHtml(rec.name)}（${escapeHtml(rec.gender)}）</div>
+            <div class="modal-cell-k">姓名</div>
+            <div class="modal-cell-v">${escapeHtml(rec.name)}</div>
           </div>
           <div class="modal-cell">
-            <div class="modal-cell-k">黑市瞎编估价</div>
-            <div class="modal-cell-v" style="font-family:var(--font-mono); color:#059669;">¥${escapeHtml(rec.mockValuation)}（包邮）</div>
+            <div class="modal-cell-k">性别</div>
+            <div class="modal-cell-v">${escapeHtml(rec.gender)}</div>
           </div>
           <div class="modal-cell">
             <div class="modal-cell-k">身高 / 体重</div>
-            <div class="modal-cell-v" style="font-family:var(--font-mono);">${rec.heightCm} cm / ${rec.weightKg} kg${rec.bmi ? `（BMI ${rec.bmi}）` : ''}</div>
+            <div class="modal-cell-v" style="font-family:var(--font-mono);">${rec.heightCm} cm / ${rec.weightKg} kg${rec.bmi ? `，BMI ${rec.bmi}` : ''}</div>
           </div>
           <div class="modal-cell">
-            <div class="modal-cell-k">职业画像</div>
+            <div class="modal-cell-k">职业</div>
             <div class="modal-cell-v">${escapeHtml(rec.occupation)}</div>
           </div>
           <div class="modal-cell full">
-            <div class="modal-cell-k">身份证号（仅存本地）</div>
+            <div class="modal-cell-k">身份证号</div>
             <div class="modal-cell-v" style="font-family:var(--font-mono);">${escapeHtml(state.maskId ? maskID(rec.idCard) : rec.idCard)}</div>
           </div>
           <div class="modal-cell full">
-            <div class="modal-cell-k">已暴露兴趣爱好</div>
+            <div class="modal-cell-k">兴趣爱好</div>
             <div class="modal-cell-v">${escapeHtml(rec.hobbies.join('、'))}</div>
           </div>
         `;
@@ -3168,29 +2733,29 @@
           state.valid[k] = false;
           setGroupState(k, 'idle');
         });
-        setGroupState('name', 'idle', '支持中英文姓名，尽量别写“张三”（重名太多不好卖）');
-        setGroupState('gender', 'idle', '方便买家按分类精准投放垃圾广告');
-        setGroupState('idCard', 'idle', '虽然是搞笑站，但我们依然严格按 GB 11643-1999 校验第 18 位校验码（突出一个专业）');
-        setGroupState('height', 'idle', '可直接输入或拖动滑块（诚实点，别都拉到 188）');
-        setGroupState('weight', 'idle', '填完自动帮算 BMI，顺便评估减脂课推销成功率');
-        setGroupState('occupation', 'idle', '支持直接输入或点击上方灵魂标签');
-        setGroupState('hobbies', 'idle', '选得越多，广告商出价越高（至少选 1 项）');
+        setGroupState('name', 'idle', '支持中文或英文姓名');
+        setGroupState('gender', 'idle', '请选择性别');
+        setGroupState('idCard', 'idle', '自动按国家标准 GB 11643-1999 校验出生日期与第 18 位校验码');
+        setGroupState('height', 'idle', '可直接输入数值或拖动滑块');
+        setGroupState('weight', 'idle', '可直接输入数值或拖动滑块');
+        setGroupState('occupation', 'idle', '支持直接输入或点击快捷标签');
+        setGroupState('hobbies', 'idle', '至少选择或添加 1 项');
 
-        setPreview(els.previewName, '未上交', true);
+        setPreview(els.previewName, '未填写', true);
         setPreview(els.previewGender, '未选择', true);
-        setPreview(els.previewIdCard, '未上交', true);
+        setPreview(els.previewIdCard, '未填写', true);
         setPreview(els.previewBirth, '待校验', true);
         setPreview(els.previewHeight, '未填写', true);
         setPreview(els.previewWeight, '未填写', true);
         setPreview(els.previewBmi, '--', true);
         setPreview(els.previewOccupation, '未填写', true);
-        setPreview(els.previewHobbies, '未暴露', true);
+        setPreview(els.previewHobbies, '未填写', true);
 
         occChipBtns.forEach((b) => b.classList.remove('active'));
         renderHobbies(false);
         updateBMI();
         updateProgress();
-        if (notify) showToast('已清空表单，逃过一劫（本来也没真卖）');
+        if (notify) showToast('表单已重置');
       }
 
       els.resetBtn.addEventListener('click', () => resetForm(true));
@@ -3201,7 +2766,7 @@
       });
 
       /* =====================================================================
-         9. EXPORT FUNCTIONS (PNG / JSON / CSV) & RECORDS DRAWER
+         8. EXPORT FUNCTIONS (PNG / JSON / CSV) & RECORDS DRAWER
          ===================================================================== */
       function downloadBlob(blob, filename) {
         const url = URL.createObjectURL(blob);
@@ -3218,55 +2783,48 @@
         if (!rec) return;
         const c = document.createElement('canvas');
         c.width = 960;
-        c.height = 1180;
+        c.height = 1120;
         const ctx = c.getContext('2d');
-        const isUltra = rec.vipTier === 'ultra';
-        const tierInfo = TIER_CONFIG[rec.vipTier || 'free'];
 
-        ctx.fillStyle = isUltra ? '#FAF5E8' : '#F6F8FB';
+        ctx.fillStyle = '#F6F8FB';
         ctx.fillRect(0, 0, c.width, c.height);
 
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(48, 48, 864, 1084);
-        ctx.strokeStyle = isUltra ? '#D97706' : '#E2E8F0';
-        ctx.lineWidth = isUltra ? 3 : 2;
-        ctx.strokeRect(48, 48, 864, 1084);
+        ctx.fillRect(48, 48, 864, 1024);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(48, 48, 864, 1024);
 
-        ctx.fillStyle = isUltra ? '#D97706' : '#1D4ED8';
-        ctx.fillRect(48, 48, 864, 12);
+        ctx.fillStyle = rec.vipTier === 'ultra' ? '#B45309' : '#1D4ED8';
+        ctx.fillRect(48, 48, 864, 10);
 
         ctx.fillStyle = '#64748B';
-        ctx.font = '600 20px monospace';
-        ctx.fillText(`LOT NO. ${rec.recordNo}  |  EST. ¥${rec.mockValuation}`, 96, 126);
+        ctx.font = '500 20px monospace';
+        ctx.fillText(`RECORD NO. ${rec.recordNo}`, 96, 126);
 
         ctx.fillStyle = '#0F172A';
-        ctx.font = '700 38px sans-serif';
-        ctx.fillText('自愿上交信息待售凭证（纯属整活）', 96, 186);
-
-        ctx.fillStyle = isUltra ? '#B45309' : '#475569';
-        ctx.font = '600 20px sans-serif';
-        ctx.fillText(`尊贵身份：${tierInfo.name}（开通无用但钱包更鼓）`, 96, 224);
+        ctx.font = '700 40px sans-serif';
+        ctx.fillText('个人基础信息登记凭证', 96, 186);
 
         ctx.strokeStyle = '#E2E8F0';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(96, 250);
-        ctx.lineTo(864, 250);
+        ctx.moveTo(96, 224);
+        ctx.lineTo(864, 224);
         ctx.stroke();
 
         const rows = [
-          ['大名', rec.name],
+          ['姓名', rec.name],
           ['性别', rec.gender],
-          ['身份证号', maskID(rec.idCard)],
-          ['出生日期', rec.birthDate ? `${rec.birthDate}（${rec.province}）` : '--'],
-          ['身高 / 体重', `${rec.heightCm} cm / ${rec.weightKg} kg${rec.bmi ? `（BMI ${rec.bmi}）` : ''}`],
-          ['职业画像', rec.occupation],
-          ['暴露爱好', rec.hobbies.join('、')],
-          ['黑市瞎编估价', `¥${rec.mockValuation}（包邮）`],
+          ['身份证号', state.maskId ? maskID(rec.idCard) : rec.idCard],
+          ['出生日期', rec.birthDate ? `${rec.birthDate} ${rec.province}` : '--'],
+          ['身高 / 体重', `${rec.heightCm} cm / ${rec.weightKg} kg${rec.bmi ? ` BMI ${rec.bmi}` : ''}`],
+          ['职业', rec.occupation],
+          ['兴趣爱好', rec.hobbies.join('、')],
           ['登记时间', new Date(rec.submittedAt).toLocaleString('zh-CN')]
         ];
 
-        let y = 314;
+        let y = 292;
         rows.forEach(([k, v]) => {
           ctx.textAlign = 'left';
           ctx.fillStyle = '#64748B';
@@ -3275,27 +2833,27 @@
 
           ctx.textAlign = 'right';
           ctx.fillStyle = '#0F172A';
-          ctx.font = '600 23px sans-serif';
-          const textVal = String(v).length > 26 ? String(v).slice(0, 26) + '…' : String(v);
+          ctx.font = '600 24px sans-serif';
+          const textVal = String(v).length > 28 ? String(v).slice(0, 28) + '...' : String(v);
           ctx.fillText(textVal, 864, y);
 
           ctx.strokeStyle = '#F1F5F9';
           ctx.beginPath();
-          ctx.moveTo(96, y + 24);
-          ctx.lineTo(864, y + 24);
+          ctx.moveTo(96, y + 26);
+          ctx.lineTo(864, y + 26);
           ctx.stroke();
-          y += 80;
+          y += 86;
         });
 
         ctx.textAlign = 'left';
         ctx.fillStyle = '#94A3B8';
         ctx.font = '400 18px sans-serif';
-        ctx.fillText('隐私变现中心 · 纯本地搞笑娱乐生成，绝未上传任何真实信息', 96, 1085);
+        ctx.fillText('信息采集中心，资料已纳入待售列表', 96, 1020);
 
         c.toBlob((blob) => {
           if (blob) {
-            downloadBlob(blob, `待售搞笑凭证_${rec.name}_${rec.recordNo}.png`);
-            showToast('搞笑待售凭证 PNG 已导出，快去发朋友圈整活！');
+            downloadBlob(blob, `个人登记凭证_${rec.name}_${rec.recordNo}.png`);
+            showToast('信息卡片 PNG 已导出');
           }
         }, 'image/png');
       }
@@ -3304,32 +2862,31 @@
       els.exportJsonBtn.addEventListener('click', () => {
         if (!state.lastRecord) return;
         const blob = new Blob([JSON.stringify(state.lastRecord, null, 2)], { type: 'application/json;charset=utf-8' });
-        downloadBlob(blob, `待售档案_${state.lastRecord.name}_${state.lastRecord.recordNo}.json`);
+        downloadBlob(blob, `个人登记信息_${state.lastRecord.name}_${state.lastRecord.recordNo}.json`);
         showToast('单份记录 JSON 已导出');
       });
 
       function renderDrawer() {
         els.recordCount.textContent = String(records.length);
         if (!records.length) {
-          els.recordsList.innerHTML = `<div class="drawer-empty">货架空空如也！<br/>快去填一份假资料，让站长体验一下倒卖大户的快乐。</div>`;
+          els.recordsList.innerHTML = `<div class="drawer-empty">暂无已登记记录。<br/>填写并提交表单后，数据将展示在此处。</div>`;
           return;
         }
-        const isBoldVip = vipState.tier === 'pro' || vipState.tier === 'ultra';
         els.recordsList.innerHTML = records.map((r, idx) => `
-          <div class="record-item${isBoldVip ? ' vip-bold' : ''}">
+          <div class="record-item">
             <div class="record-top">
-              <span class="record-name" style="${isBoldVip ? 'font-weight:800;' : ''}">${escapeHtml(r.name)}（${escapeHtml(r.gender)}）</span>
-              <span class="record-id-tag">${escapeHtml(r.recordNo)} · ¥${escapeHtml(r.mockValuation || '1.00')}</span>
+              <span class="record-name">${escapeHtml(r.name)} ${escapeHtml(r.gender)}</span>
+              <span class="record-id-tag">${escapeHtml(r.recordNo)}</span>
             </div>
             <div class="record-info">
-              身高 ${r.heightCm} cm · 体重 ${r.weightKg} kg${r.bmi ? ` · BMI ${r.bmi}` : ''}<br/>
+              身高 ${r.heightCm} cm，体重 ${r.weightKg} kg${r.bmi ? `，BMI ${r.bmi}` : ''}<br/>
               职业：${escapeHtml(r.occupation)}<br/>
-              爱好：${escapeHtml((r.hobbies || []).join('、'))}<br/>
-              证件：<span style="font-family:var(--font-mono);">${escapeHtml(maskID(r.idCard))}</span>
+              兴趣爱好：${escapeHtml((r.hobbies || []).join('、'))}<br/>
+              身份证号：<span style="font-family:var(--font-mono);">${escapeHtml(maskID(r.idCard))}</span>
             </div>
             <div class="record-foot">
               <span>${new Date(r.submittedAt).toLocaleString('zh-CN')}</span>
-              <button type="button" class="btn-danger-text" data-del-idx="${idx}">下架删除</button>
+              <button type="button" class="btn-danger-text" data-del-idx="${idx}">删除</button>
             </div>
           </div>
         `).join('');
@@ -3339,7 +2896,7 @@
             records.splice(parseInt(btn.dataset.delIdx, 10), 1);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
             renderDrawer();
-            showToast('已从本地货架下架');
+            showToast('已删除该条记录');
           });
         });
       }
@@ -3353,27 +2910,27 @@
       els.drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
 
       els.exportAllCsvBtn.addEventListener('click', () => {
-        if (!records.length) { showToast('货架是空的，没啥可打包'); return; }
-        const headers = ['货号', '姓名', '性别', '身份证号', '出生日期', '身高(cm)', '体重(kg)', 'BMI', '职业', '兴趣爱好', '瞎编估价(元)', '提交时间'];
+        if (!records.length) { showToast('当前暂无可导出的记录'); return; }
+        const headers = ['登记编号', '姓名', '性别', '身份证号', '出生日期', '身高(cm)', '体重(kg)', 'BMI', '职业', '兴趣爱好', '提交时间'];
         const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const lines = [headers.map(cell).join(',')];
         records.forEach((r) => {
           lines.push([
             r.recordNo, r.name, r.gender, `\t${r.idCard}`, r.birthDate,
             r.heightCm, r.weightKg, r.bmi || '', r.occupation,
-            (r.hobbies || []).join('、'), r.mockValuation || '', new Date(r.submittedAt).toLocaleString('zh-CN')
+            (r.hobbies || []).join('、'), new Date(r.submittedAt).toLocaleString('zh-CN')
           ].map(cell).join(','));
         });
         const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-        downloadBlob(blob, `本地搞笑待售档案_${Date.now()}.csv`);
-        showToast(`已打包导出 ${records.length} 条本地记录至 CSV`);
+        downloadBlob(blob, `个人基础信息汇总_${Date.now()}.csv`);
+        showToast(`已导出 ${records.length} 条记录至 CSV`);
       });
 
       els.exportAllJsonBtn.addEventListener('click', () => {
-        if (!records.length) { showToast('货架是空的，没啥可导出'); return; }
+        if (!records.length) { showToast('当前暂无可导出的记录'); return; }
         const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json;charset=utf-8' });
-        downloadBlob(blob, `本地搞笑待售档案_${Date.now()}.json`);
-        showToast(`已导出 ${records.length} 条本地记录至 JSON`);
+        downloadBlob(blob, `个人基础信息汇总_${Date.now()}.json`);
+        showToast(`已导出 ${records.length} 条记录至 JSON`);
       });
 
       els.clearAllBtn.addEventListener('click', () => {
@@ -3381,7 +2938,7 @@
         records = [];
         try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
         renderDrawer();
-        showToast('已全部销毁，现场干干净净！');
+        showToast('已清空所有记录');
       });
 
       // Init
