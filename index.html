@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人基础信息登记 | 信息采集系统</title>
+  <meta name="description" content="简洁清晰的商务风个人基础信息采集表单，支持姓名、性别、身高、体重、职业、兴趣爱好与身份证号规范校验及本地导出。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h12' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #F6F8FB;
+      color: #0F172A;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.intake-app {
+      --bg-page: #F6F8FB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-hover: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-soft: #EFF6FF;
+      --accent-border: #BFDBFE;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --error: #DC2626;
+      --error-soft: #FEF2F2;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.04);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18);
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 90% 45% at 50% -10%, rgba(29, 78, 216, 0.06), transparent 65%),
+        var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       TOP NAVIGATION HEADER
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      height: 64px;
+      padding: 0 clamp(16px, 3vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       MAIN PAGE CONTAINER
+       ========================================================================= */
+    .page-main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px) 72px;
+    }
+
+    .page-intro {
+      margin-bottom: 32px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: clamp(1.6rem, 2.6vw, 2.05rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 600px;
+    }
+
+    .intro-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* =========================================================================
+       FORM CARD & SECTIONS
+       ========================================================================= */
+    .form-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .form-section {
+      padding: clamp(22px, 3vw, 32px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .fields-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .fields-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .req-mark {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .field-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-link-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .text-link-btn:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* Input Controls */
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .input-wrap:hover {
+      border-color: #94A3B8;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .field-group.is-valid .input-wrap {
+      border-color: #A7F3D0;
+    }
+
+    .field-group.is-valid .input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .field-group.is-error .input-wrap {
+      border-color: var(--error);
+      background: #FFFBFB;
+    }
+
+    .field-group.is-error .input-wrap:focus-within {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .text-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 11px 13px;
+    }
+
+    .text-input.mono {
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    .text-input::placeholder {
+      color: #94A3B8;
+    }
+
+    .input-suffix {
+      padding: 0 12px 0 6px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .inline-add-btn {
+      appearance: none;
+      margin-right: 6px;
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .inline-add-btn:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 18px;
+    }
+
+    .field-group.is-error .field-hint {
+      color: var(--error);
+    }
+
+    .field-group.is-valid .field-hint {
+      color: var(--success);
+    }
+
+    /* Gender Segmented Control */
+    .gender-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .gender-option {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .gender-option:hover {
+      background: var(--bg-subtle);
+      border-color: #94A3B8;
+      color: var(--text-primary);
+    }
+
+    .gender-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .radio-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.18s ease;
+    }
+
+    .gender-option.selected .radio-dot {
+      border-color: var(--accent);
+    }
+
+    .radio-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: scale(0);
+      transition: transform 0.18s ease;
+    }
+
+    .gender-option.selected .radio-dot::after {
+      transform: scale(1);
+    }
+
+    /* Clean Metric Sliders */
+    .slider-row {
+      margin-top: 2px;
+    }
+
+    input[type="range"].clean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-range::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+
+    input[type="range"].clean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--accent);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+      margin-top: -6px;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].clean-range:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].clean-range::-moz-range-track {
+      height: 4px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+
+    input[type="range"].clean-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--accent);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #94A3B8;
+    }
+
+    /* BMI Readout Bar */
+    .bmi-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .bmi-label {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .bmi-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bmi-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .bmi-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: var(--text-secondary);
+    }
+
+    .bmi-badge.normal {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Preset Chips */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 6px 13px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .selected-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .selected-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px 4px 12px;
+    }
+
+    .selected-tag button {
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    /* Submit Footer inside Form Card */
+    .form-footer {
+      padding: 22px clamp(22px, 3vw, 32px);
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .form-footer-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .form-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 24px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    /* =========================================================================
+       RIGHT COLUMN: STICKY EXECUTIVE SUMMARY CARD
+       ========================================================================= */
+    .summary-sticky {
+      position: sticky;
+      top: 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-heading {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .summary-pct {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .progress-fill.complete {
+      background: var(--success);
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 13px;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .summary-k {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .summary-v {
+      color: var(--text-primary);
+      font-weight: 500;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .summary-v.mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .summary-v.placeholder {
+      color: #94A3B8;
+      font-weight: 400;
+    }
+
+    .privacy-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .privacy-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       CONFIRMATION MODAL
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      padding: 28px;
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .modal-status-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .success-badge-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 20px;
+      margin-bottom: 24px;
+    }
+
+    .modal-cell {
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid #F1F5F9;
+      border-radius: var(--radius-sm);
+    }
+
+    .modal-cell.full {
+      grid-column: 1 / -1;
+    }
+
+    .modal-cell-k {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .modal-cell-v {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* =========================================================================
+       RECORDS DRAWER
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .records-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(480px, 100vw);
+      z-index: 66;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .records-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .drawer-toolbar {
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-empty {
+      text-align: center;
+      padding: 56px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .record-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .record-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .record-id-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .record-info {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .record-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px solid #F1F5F9;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-danger-text {
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--error);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-danger-text:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 90;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      padding: 20px clamp(16px, 3vw, 32px);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 920px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .fields-row-2,
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-tag {
+        display: none;
+      }
+      .form-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .form-footer-actions {
+        justify-content: flex-end;
+      }
+      .modal-actions {
+        flex-direction: column;
+      }
+      .modal-actions button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body class="intake-app">
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </span>
+        <span>信息采集中心</span>
+        <span class="brand-tag">个人基础档案登记</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" id="open-drawer-btn">
+          <span>已登记记录</span>
+          <span class="count-pill" id="record-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="page-main">
+    <div class="page-intro">
+      <div>
+        <h1 class="page-title">个人基础信息登记表</h1>
+        <p class="page-subtitle">请按项准确填写以下 7 项个人基础资料，系统将自动校验格式并实时生成信息概览。</p>
+      </div>
+      <div class="intro-meta">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>本地安全存储 · 支持 CSV / JSON 导出</span>
+      </div>
+    </div>
+
+    <div class="layout-grid">
+      <!-- Left: Form Card -->
+      <form class="form-card" id="intake-form" novalidate>
+        <!-- Section 1: 基本身份信息 -->
+        <section class="form-section">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span class="section-num">01</span>
+              <span>基本身份信息</span>
+            </h2>
+            <span class="section-desc">姓名、性别与证件号码</span>
+          </div>
+
+          <div class="fields-grid">
+            <div class="fields-row-2">
+              <!-- 姓名 -->
+              <div class="field-group" id="group-name">
+                <div class="field-header">
+                  <label class="field-label" for="input-name">姓名 <span class="req-mark">*</span></label>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="input-name"
+                    name="name"
+                    type="text"
+                    class="text-input"
+                    placeholder="请输入真实姓名"
+                    autocomplete="name"
+                    maxlength="32"
+                    required
+                  />
+                </div>
+                <div class="field-hint" id="hint-name">支持中文或英文姓名</div>
+              </div>
+
+              <!-- 性别 -->
+              <div class="field-group" id="group-gender">
+                <div class="field-header">
+                  <span class="field-label" id="label-gender">性别 <span class="req-mark">*</span></span>
+                </div>
+                <div class="gender-group" role="radiogroup" aria-labelledby="label-gender">
+                  <button type="button" class="gender-option" id="gender-male" role="radio" aria-checked="false" data-gender="男">
+                    <span>男</span>
+                    <span class="radio-dot" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="gender-option" id="gender-female" role="radio" aria-checked="false" data-gender="女">
+                    <span>女</span>
+                    <span class="radio-dot" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <input type="hidden" id="input-gender" name="gender" value="" />
+                <div class="field-hint" id="hint-gender">请选择性别</div>
+              </div>
+            </div>
+
+            <!-- 身份证号 -->
+            <div class="field-group" id="group-idCard">
+              <div class="field-header">
+                <label class="field-label" for="input-idCard">身份证号 <span class="req-mark">*</span></label>
+                <div class="field-tools">
+                  <button type="button" class="text-link-btn" id="toggle-mask-btn">隐藏显示</button>
+                  <button type="button" class="text-link-btn" id="fill-demo-id-btn">填入示例号</button>
+                </div>
+              </div>
+              <div class="input-wrap">
+                <input
+                  id="input-idCard"
+                  name="idCard"
+                  type="text"
+                  class="text-input mono"
+                  placeholder="请输入 18 位中国居民身份证号码"
+                  maxlength="18"
+                  spellcheck="false"
+                  autocomplete="off"
+                  required
+                />
+                <span class="input-suffix" id="id-len">0/18</span>
+              </div>
+              <div class="field-hint" id="hint-idCard">自动按国家标准 GB 11643-1999 校验出生日期与第 18 位校验码</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: 体格数据 -->
+        <section class="form-section">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span class="section-num">02</span>
+              <span>体格数据</span>
+            </h2>
+            <span class="section-desc">身高、体重与自动 BMI 参考</span>
+          </div>
+
+          <div class="fields-grid">
+            <div class="fields-row-2">
+              <!-- 身高 -->
+              <div class="field-group" id="group-height">
+                <div class="field-header">
+                  <label class="field-label" for="input-height">身高 <span class="req-mark">*</span></label>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="input-height"
+                    name="height"
+                    type="number"
+                    min="100"
+                    max="250"
+                    step="0.5"
+                    class="text-input mono"
+                    placeholder="例如 175"
+                    required
+                  />
+                  <span class="input-suffix">cm</span>
+                </div>
+                <div class="slider-row">
+                  <input type="range" id="range-height" class="clean-range" min="140" max="220" step="1" value="175" aria-label="身高滑动调节" />
+                  <div class="range-scale"><span>140 cm</span><span>180 cm</span><span>220 cm</span></div>
+                </div>
+                <div class="field-hint" id="hint-height">可直接输入数值或拖动滑块</div>
+              </div>
+
+              <!-- 体重 -->
+              <div class="field-group" id="group-weight">
+                <div class="field-header">
+                  <label class="field-label" for="input-weight">体重 <span class="req-mark">*</span></label>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="input-weight"
+                    name="weight"
+                    type="number"
+                    min="25"
+                    max="250"
+                    step="0.5"
+                    class="text-input mono"
+                    placeholder="例如 68"
+                    required
+                  />
+                  <span class="input-suffix">kg</span>
+                </div>
+                <div class="slider-row">
+                  <input type="range" id="range-weight" class="clean-range" min="35" max="140" step="1" value="65" aria-label="体重滑动调节" />
+                  <div class="range-scale"><span>35 kg</span><span>85 kg</span><span>140 kg</span></div>
+                </div>
+                <div class="field-hint" id="hint-weight">可直接输入数值或拖动滑块</div>
+              </div>
+            </div>
+
+            <div class="bmi-bar">
+              <span class="bmi-label">身体质量指数（BMI 参考值）</span>
+              <div class="bmi-right">
+                <span class="bmi-num" id="bmi-value">--.-</span>
+                <span class="bmi-badge" id="bmi-badge">待计算</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: 职业与兴趣爱好 -->
+        <section class="form-section">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span class="section-num">03</span>
+              <span>职业与兴趣爱好</span>
+            </h2>
+            <span class="section-desc">当前职业与个人兴趣标签</span>
+          </div>
+
+          <div class="fields-grid">
+            <!-- 职业 -->
+            <div class="field-group" id="group-occupation">
+              <div class="field-header">
+                <label class="field-label" for="input-occupation">职业 <span class="req-mark">*</span></label>
+              </div>
+              <div class="input-wrap">
+                <input
+                  id="input-occupation"
+                  name="occupation"
+                  type="text"
+                  class="text-input"
+                  placeholder="请输入当前职业或选择下方常用项"
+                  maxlength="40"
+                  required
+                />
+              </div>
+              <div class="chips-wrap" id="occupation-chips" aria-label="常见职业快捷选择">
+                <button type="button" class="chip-btn" data-occ="软件工程师">软件工程师</button>
+                <button type="button" class="chip-btn" data-occ="产品经理">产品经理</button>
+                <button type="button" class="chip-btn" data-occ="UI / 视觉设计师">UI / 视觉设计师</button>
+                <button type="button" class="chip-btn" data-occ="金融 / 投资">金融 / 投资</button>
+                <button type="button" class="chip-btn" data-occ="企业管理">企业管理</button>
+                <button type="button" class="chip-btn" data-occ="医疗 / 科研">医疗 / 科研</button>
+                <button type="button" class="chip-btn" data-occ="自由职业">自由职业</button>
+                <button type="button" class="chip-btn" data-occ="在校学生">在校学生</button>
+              </div>
+              <div class="field-hint" id="hint-occupation">支持直接输入或点击快捷标签</div>
+            </div>
+
+            <!-- 兴趣爱好 -->
+            <div class="field-group" id="group-hobbies">
+              <div class="field-header">
+                <label class="field-label" for="input-hobby-custom">兴趣爱好 <span class="req-mark">*</span></label>
+                <span class="section-desc" id="hobby-count-label">已选 0 项</span>
+              </div>
+
+              <div class="chips-wrap" id="hobby-chips" aria-label="常见兴趣爱好多选">
+                <button type="button" class="chip-btn" data-hobby="阅读">阅读</button>
+                <button type="button" class="chip-btn" data-hobby="运动健身">运动健身</button>
+                <button type="button" class="chip-btn" data-hobby="旅行">旅行</button>
+                <button type="button" class="chip-btn" data-hobby="摄影">摄影</button>
+                <button type="button" class="chip-btn" data-hobby="音乐">音乐</button>
+                <button type="button" class="chip-btn" data-hobby="电影">电影</button>
+                <button type="button" class="chip-btn" data-hobby="编程开发">编程开发</button>
+                <button type="button" class="chip-btn" data-hobby="美食烹饪">美食烹饪</button>
+                <button type="button" class="chip-btn" data-hobby="绘画设计">绘画设计</button>
+                <button type="button" class="chip-btn" data-hobby="电子游戏">电子游戏</button>
+                <button type="button" class="chip-btn" data-hobby="投资理财">投资理财</button>
+                <button type="button" class="chip-btn" data-hobby="户外徒步">户外徒步</button>
+              </div>
+
+              <div class="input-wrap">
+                <input
+                  id="input-hobby-custom"
+                  type="text"
+                  class="text-input"
+                  placeholder="输入其他兴趣爱好，按回车或点击添加"
+                  maxlength="24"
+                />
+                <button type="button" class="inline-add-btn" id="add-hobby-btn">添加</button>
+              </div>
+
+              <div class="selected-tags" id="selected-tags" aria-live="polite"></div>
+              <div class="field-hint" id="hint-hobbies">可多选常用标签或自定义添加（至少 1 项）</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Form Action Footer -->
+        <div class="form-footer">
+          <span class="form-footer-note" id="footer-status">尚有 7 项必填信息待完成</span>
+          <div class="form-footer-actions">
+            <button type="button" class="btn-ghost" id="reset-btn">重置表单</button>
+            <button type="submit" class="btn-primary" id="submit-btn">提交登记信息</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Right: Sticky Live Summary -->
+      <aside class="summary-sticky" aria-label="填写进度与信息预览">
+        <div class="summary-card">
+          <div class="summary-top">
+            <h2 class="summary-heading">填写信息概览</h2>
+            <span class="summary-pct" id="summary-pct">0 / 7</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div class="summary-list">
+            <div class="summary-row">
+              <span class="summary-k">姓名</span>
+              <span class="summary-v placeholder" id="preview-name">未填写</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">性别</span>
+              <span class="summary-v placeholder" id="preview-gender">未选择</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">身份证号</span>
+              <span class="summary-v mono placeholder" id="preview-idCard">未填写</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">出生日期</span>
+              <span class="summary-v mono placeholder" id="preview-birth">待校验</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">身高</span>
+              <span class="summary-v mono placeholder" id="preview-height">未填写</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">体重</span>
+              <span class="summary-v mono placeholder" id="preview-weight">未填写</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">BMI 指数</span>
+              <span class="summary-v mono placeholder" id="preview-bmi">--</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">职业</span>
+              <span class="summary-v placeholder" id="preview-occupation">未填写</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-k">兴趣爱好</span>
+              <span class="summary-v placeholder" id="preview-hobbies">未填写</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="privacy-card">
+          <svg class="privacy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <div>
+            <strong>隐私与数据说明</strong><br />
+            当前页面为纯前端本地采集模式，提交的信息仅保存在您的浏览器本地缓存中，不会传输至任何外部服务器，您可随时导出或清空记录。
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>个人基础信息登记系统</span>
+      <span>支持标准身份证校验 · 本地存档与 CSV / JSON / PNG 导出</span>
+    </div>
+  </footer>
+
+  <!-- Submission Confirmation Modal -->
+  <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div class="modal-status-row">
+          <div class="success-badge-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h2 class="modal-title" id="modal-title">信息登记成功</h2>
+            <p class="modal-sub" id="modal-sub">登记编号：--</p>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" id="close-modal-btn" style="padding: 6px 10px;">关闭</button>
+      </div>
+
+      <div class="modal-grid" id="modal-grid"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="export-png-btn">导出信息卡片 PNG</button>
+        <button type="button" class="btn-ghost" id="export-json-btn">导出 JSON</button>
+        <button type="button" class="btn-primary" id="new-entry-btn">继续填写下一份</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Records Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="records-drawer" id="records-drawer" aria-label="已登记记录列表">
+    <div class="drawer-header">
+      <h3 class="drawer-title">已登记记录</h3>
+      <button type="button" class="btn-ghost" id="close-drawer-btn" style="padding: 6px 12px;">关闭</button>
+    </div>
+    <div class="drawer-toolbar">
+      <button type="button" class="btn-ghost" id="export-all-csv-btn">导出全部 CSV</button>
+      <button type="button" class="btn-ghost" id="export-all-json-btn">导出全部 JSON</button>
+      <button type="button" class="btn-ghost" id="clear-all-btn" style="color: #DC2626; border-color: #FECACA;">清空全部</button>
+    </div>
+    <div class="drawer-body" id="records-list"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. GB 11643-1999 CHINESE 18-DIGIT ID CARD VALIDATOR
+         ===================================================================== */
+      const PROVINCE_MAP = {
+        '11': '北京', '12': '天津', '13': '河北', '14': '山西', '15': '内蒙古',
+        '21': '辽宁', '22': '吉林', '23': '黑龙江',
+        '31': '上海', '32': '江苏', '33': '浙江', '34': '安徽', '35': '福建', '36': '江西', '37': '山东',
+        '41': '河南', '42': '湖北', '43': '湖南', '44': '广东', '45': '广西', '46': '海南',
+        '50': '重庆', '51': '四川', '52': '贵州', '53': '云南', '54': '西藏',
+        '61': '陕西', '62': '甘肃', '63': '青海', '64': '宁夏', '65': '新疆',
+        '71': '台湾', '81': '香港', '82': '澳门'
+      };
+      const WEIGHTS = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+      const CHECK_CHARS = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'];
+
+      function validateChineseID(raw) {
+        const id = (raw || '').trim().toUpperCase();
+        if (!id) return { valid: false, empty: true, msg: '自动按国家标准 GB 11643-1999 校验出生日期与第 18 位校验码' };
+        if (id.length < 18) return { valid: false, msg: `还需输入 ${18 - id.length} 位` };
+        if (!/^\d{17}[\dX]$/.test(id)) return { valid: false, msg: '格式不正确：前 17 位须为数字，第 18 位为数字或 X' };
+
+        const province = PROVINCE_MAP[id.slice(0, 2)];
+        if (!province) return { valid: false, msg: '行政区划代码无效' };
+
+        const year = parseInt(id.slice(6, 10), 10);
+        const month = parseInt(id.slice(10, 12), 10);
+        const day = parseInt(id.slice(12, 14), 10);
+        const nowYear = new Date().getFullYear();
+        const d = new Date(year, month - 1, day);
+        if (year < 1900 || year > nowYear || d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
+          return { valid: false, msg: '身份证号中的出生日期无效' };
+        }
+
+        let sum = 0;
+        for (let i = 0; i < 17; i++) sum += parseInt(id[i], 10) * WEIGHTS[i];
+        const expected = CHECK_CHARS[sum % 11];
+        if (id[17] !== expected) {
+          return { valid: false, msg: `校验位不匹配（应为 ${expected}）` };
+        }
+
+        const genderParity = parseInt(id[16], 10) % 2 === 1 ? '男' : '女';
+        const birthStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        return {
+          valid: true,
+          id,
+          province,
+          birthStr,
+          genderParity,
+          msg: `校验通过 · ${province} · 出生日期 ${birthStr}`
+        };
+      }
+
+      function generateDemoID(gender) {
+        const areas = ['110105', '310115', '440304', '330106', '510107'];
+        const area = areas[Math.floor(Math.random() * areas.length)];
+        const year = 1990 + Math.floor(Math.random() * 14);
+        const month = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+        const day = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
+        const seq = String(10 + Math.floor(Math.random() * 89));
+        let gDigit = Math.floor(Math.random() * 10);
+        if (gender === '男' && gDigit % 2 === 0) gDigit = (gDigit + 1) % 10;
+        if (gender === '女' && gDigit % 2 === 1) gDigit = (gDigit + 1) % 10;
+        const body = `${area}${year}${month}${day}${seq}${gDigit}`;
+        let sum = 0;
+        for (let i = 0; i < 17; i++) sum += parseInt(body[i], 10) * WEIGHTS[i];
+        return body + CHECK_CHARS[sum % 11];
+      }
+
+      function maskID(id) {
+        if (!id || id.length < 10) return id;
+        return `${id.slice(0, 6)}********${id.slice(-4)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* =====================================================================
+         2. STATE & STORAGE
+         ===================================================================== */
+      const STORAGE_KEY = 'business_personal_intake_records_v1';
+      let records = [];
+      try {
+        records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(records)) records = [];
+      } catch (_) {
+        records = [];
+      }
+
+      const state = {
+        name: '',
+        gender: '',
+        idCard: '',
+        height: '',
+        weight: '',
+        occupation: '',
+        hobbies: [],
+        maskId: false,
+        lastRecord: null,
+        valid: {
+          name: false,
+          gender: false,
+          idCard: false,
+          height: false,
+          weight: false,
+          occupation: false,
+          hobbies: false
+        }
+      };
+
+      const els = {
+        form: document.getElementById('intake-form'),
+        name: document.getElementById('input-name'),
+        genderInput: document.getElementById('input-gender'),
+        genderMale: document.getElementById('gender-male'),
+        genderFemale: document.getElementById('gender-female'),
+        idCard: document.getElementById('input-idCard'),
+        idLen: document.getElementById('id-len'),
+        toggleMaskBtn: document.getElementById('toggle-mask-btn'),
+        fillDemoIdBtn: document.getElementById('fill-demo-id-btn'),
+        height: document.getElementById('input-height'),
+        rangeHeight: document.getElementById('range-height'),
+        weight: document.getElementById('input-weight'),
+        rangeWeight: document.getElementById('range-weight'),
+        bmiValue: document.getElementById('bmi-value'),
+        bmiBadge: document.getElementById('bmi-badge'),
+        occupation: document.getElementById('input-occupation'),
+        hobbyCustom: document.getElementById('input-hobby-custom'),
+        addHobbyBtn: document.getElementById('add-hobby-btn'),
+        selectedTags: document.getElementById('selected-tags'),
+        hobbyCountLabel: document.getElementById('hobby-count-label'),
+        footerStatus: document.getElementById('footer-status'),
+        resetBtn: document.getElementById('reset-btn'),
+
+        summaryPct: document.getElementById('summary-pct'),
+        progressFill: document.getElementById('progress-fill'),
+        previewName: document.getElementById('preview-name'),
+        previewGender: document.getElementById('preview-gender'),
+        previewIdCard: document.getElementById('preview-idCard'),
+        previewBirth: document.getElementById('preview-birth'),
+        previewHeight: document.getElementById('preview-height'),
+        previewWeight: document.getElementById('preview-weight'),
+        previewBmi: document.getElementById('preview-bmi'),
+        previewOccupation: document.getElementById('preview-occupation'),
+        previewHobbies: document.getElementById('preview-hobbies'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        modalSub: document.getElementById('modal-sub'),
+        modalGrid: document.getElementById('modal-grid'),
+        closeModalBtn: document.getElementById('close-modal-btn'),
+        exportPngBtn: document.getElementById('export-png-btn'),
+        exportJsonBtn: document.getElementById('export-json-btn'),
+        newEntryBtn: document.getElementById('new-entry-btn'),
+
+        openDrawerBtn: document.getElementById('open-drawer-btn'),
+        closeDrawerBtn: document.getElementById('close-drawer-btn'),
+        drawerBackdrop: document.getElementById('drawer-backdrop'),
+        recordsDrawer: document.getElementById('records-drawer'),
+        recordsList: document.getElementById('records-list'),
+        recordCount: document.getElementById('record-count'),
+        exportAllCsvBtn: document.getElementById('export-all-csv-btn'),
+        exportAllJsonBtn: document.getElementById('export-all-json-btn'),
+        clearAllBtn: document.getElementById('clear-all-btn'),
+        toast: document.getElementById('toast')
+      };
+
+      /* =====================================================================
+         3. UI HELPERS
+         ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2500);
+      }
+
+      function setGroupState(key, status, hintText) {
+        const group = document.getElementById(`group-${key}`);
+        const hint = document.getElementById(`hint-${key}`);
+        if (group) {
+          group.classList.toggle('is-valid', status === 'valid');
+          group.classList.toggle('is-error', status === 'error');
+        }
+        if (hint && hintText !== undefined) {
+          hint.textContent = hintText;
+        }
+      }
+
+      function setPreview(el, text, isPlaceholder) {
+        el.textContent = text;
+        el.classList.toggle('placeholder', Boolean(isPlaceholder));
+      }
+
+      function updateProgress() {
+        const keys = Object.keys(state.valid);
+        const done = keys.filter((k) => state.valid[k]).length;
+        const pct = Math.round((done / keys.length) * 100);
+        els.summaryPct.textContent = `${done} / ${keys.length}`;
+        els.progressFill.style.width = `${pct}%`;
+        els.progressFill.classList.toggle('complete', done === keys.length);
+
+        const remaining = keys.length - done;
+        els.footerStatus.textContent = remaining === 0
+          ? '全部 7 项信息均已填写完整，可点击提交'
+          : `尚有 ${remaining} 项必填信息待完成`;
+      }
+
+      function updateBMI() {
+        const h = parseFloat(state.height);
+        const w = parseFloat(state.weight);
+        if (!h || !w || h < 100 || h > 250 || w < 25 || w > 250) {
+          els.bmiValue.textContent = '--.-';
+          els.bmiBadge.textContent = '待计算';
+          els.bmiBadge.classList.remove('normal');
+          setPreview(els.previewBmi, '--', true);
+          return null;
+        }
+        const bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
+        let level = '正常范围';
+        let isNormal = true;
+        if (bmi < 18.5) { level = '偏轻'; isNormal = false; }
+        else if (bmi >= 24 && bmi < 28) { level = '偏重'; isNormal = false; }
+        else if (bmi >= 28) { level = '偏高'; isNormal = false; }
+
+        els.bmiValue.textContent = bmi;
+        els.bmiBadge.textContent = level;
+        els.bmiBadge.classList.toggle('normal', isNormal);
+        setPreview(els.previewBmi, `${bmi}（${level}）`, false);
+        return { bmi, level };
+      }
+
+      /* =====================================================================
+         4. FIELD VALIDATION HANDLERS
+         ===================================================================== */
+      function validateName(showEmptyErr) {
+        const val = els.name.value.trim();
+        state.name = val;
+        if (!val) {
+          setPreview(els.previewName, '未填写', true);
+          setGroupState('name', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写姓名' : '支持中文或英文姓名');
+          state.valid.name = false;
+          updateProgress();
+          return false;
+        }
+        if (val.length < 2) {
+          setPreview(els.previewName, val, false);
+          setGroupState('name', 'error', '姓名长度至少为 2 个字符');
+          state.valid.name = false;
+          updateProgress();
+          return false;
+        }
+        setPreview(els.previewName, val, false);
+        setGroupState('name', 'valid', '已填写');
+        state.valid.name = true;
+        updateProgress();
+        return true;
+      }
+      els.name.addEventListener('input', () => validateName(false));
+
+      function selectGender(g) {
+        state.gender = g;
+        els.genderInput.value = g;
+        const isMale = g === '男';
+        els.genderMale.classList.toggle('selected', isMale);
+        els.genderMale.setAttribute('aria-checked', String(isMale));
+        els.genderFemale.classList.toggle('selected', !isMale);
+        els.genderFemale.setAttribute('aria-checked', String(!isMale));
+        setPreview(els.previewGender, g, false);
+        setGroupState('gender', 'valid', `已选择：${g}`);
+        state.valid.gender = true;
+        updateProgress();
+        if (state.idCard) validateIdCard(false);
+      }
+      els.genderMale.addEventListener('click', () => selectGender('男'));
+      els.genderFemale.addEventListener('click', () => selectGender('女'));
+
+      function validateIdCard(showEmptyErr) {
+        const clean = els.idCard.value.toUpperCase().replace(/[^0-9X]/g, '').slice(0, 18);
+        if (els.idCard.value !== clean) els.idCard.value = clean;
+        state.idCard = clean;
+        els.idLen.textContent = `${clean.length}/18`;
+
+        const res = validateChineseID(clean);
+        if (res.empty) {
+          setPreview(els.previewIdCard, '未填写', true);
+          setPreview(els.previewBirth, '待校验', true);
+          setGroupState('idCard', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写 18 位居民身份证号' : res.msg);
+          state.valid.idCard = false;
+          updateProgress();
+          return false;
+        }
+
+        setPreview(els.previewIdCard, state.maskId ? maskID(clean) : clean, false);
+
+        if (!res.valid) {
+          setPreview(els.previewBirth, '格式待修正', true);
+          setGroupState('idCard', 'error', res.msg);
+          state.valid.idCard = false;
+          updateProgress();
+          return false;
+        }
+
+        let msg = res.msg;
+        if (state.gender && res.genderParity !== state.gender) {
+          msg += `（提示：证件第 17 位性别标识为「${res.genderParity}」）`;
+        }
+        setPreview(els.previewBirth, `${res.birthStr}（${res.province}）`, false);
+        setGroupState('idCard', 'valid', msg);
+        state.valid.idCard = true;
+        updateProgress();
+        return true;
+      }
+
+      els.idCard.addEventListener('input', () => validateIdCard(false));
+
+      els.toggleMaskBtn.addEventListener('click', () => {
+        state.maskId = !state.maskId;
+        els.idCard.type = state.maskId ? 'password' : 'text';
+        els.toggleMaskBtn.textContent = state.maskId ? '显示号码' : '隐藏显示';
+        if (state.idCard) {
+          setPreview(els.previewIdCard, state.maskId ? maskID(state.idCard) : state.idCard, false);
+        }
+      });
+
+      els.fillDemoIdBtn.addEventListener('click', () => {
+        els.idCard.value = generateDemoID(state.gender);
+        validateIdCard(false);
+        showToast('已填入符合国标校验位的示例身份证号');
+      });
+
+      function validateHeight(showEmptyErr) {
+        const val = els.height.value.trim();
+        state.height = val;
+        if (!val) {
+          setPreview(els.previewHeight, '未填写', true);
+          setGroupState('height', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写身高' : '可直接输入数值或拖动滑块');
+          state.valid.height = false;
+          updateBMI();
+          updateProgress();
+          return false;
+        }
+        const num = parseFloat(val);
+        if (isNaN(num) || num < 100 || num > 250) {
+          setPreview(els.previewHeight, `${val} cm`, false);
+          setGroupState('height', 'error', '请输入 100 – 250 cm 之间的有效身高');
+          state.valid.height = false;
+          updateBMI();
+          updateProgress();
+          return false;
+        }
+        els.rangeHeight.value = Math.min(220, Math.max(140, Math.round(num)));
+        setPreview(els.previewHeight, `${num} cm`, false);
+        setGroupState('height', 'valid', '已填写');
+        state.valid.height = true;
+        updateBMI();
+        updateProgress();
+        return true;
+      }
+      els.height.addEventListener('input', () => validateHeight(false));
+      els.rangeHeight.addEventListener('input', () => {
+        els.height.value = els.rangeHeight.value;
+        validateHeight(false);
+      });
+
+      function validateWeight(showEmptyErr) {
+        const val = els.weight.value.trim();
+        state.weight = val;
+        if (!val) {
+          setPreview(els.previewWeight, '未填写', true);
+          setGroupState('weight', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写体重' : '可直接输入数值或拖动滑块');
+          state.valid.weight = false;
+          updateBMI();
+          updateProgress();
+          return false;
+        }
+        const num = parseFloat(val);
+        if (isNaN(num) || num < 25 || num > 250) {
+          setPreview(els.previewWeight, `${val} kg`, false);
+          setGroupState('weight', 'error', '请输入 25 – 250 kg 之间的有效体重');
+          state.valid.weight = false;
+          updateBMI();
+          updateProgress();
+          return false;
+        }
+        els.rangeWeight.value = Math.min(140, Math.max(35, Math.round(num)));
+        setPreview(els.previewWeight, `${num} kg`, false);
+        setGroupState('weight', 'valid', '已填写');
+        state.valid.weight = true;
+        updateBMI();
+        updateProgress();
+        return true;
+      }
+      els.weight.addEventListener('input', () => validateWeight(false));
+      els.rangeWeight.addEventListener('input', () => {
+        els.weight.value = els.rangeWeight.value;
+        validateWeight(false);
+      });
+
+      const occChipBtns = document.querySelectorAll('#occupation-chips .chip-btn');
+      function validateOccupation(showEmptyErr) {
+        const val = els.occupation.value.trim();
+        state.occupation = val;
+        occChipBtns.forEach((b) => b.classList.toggle('active', b.dataset.occ === val));
+        if (!val) {
+          setPreview(els.previewOccupation, '未填写', true);
+          setGroupState('occupation', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请填写职业' : '支持直接输入或点击快捷标签');
+          state.valid.occupation = false;
+          updateProgress();
+          return false;
+        }
+        setPreview(els.previewOccupation, val, false);
+        setGroupState('occupation', 'valid', '已填写');
+        state.valid.occupation = true;
+        updateProgress();
+        return true;
+      }
+      els.occupation.addEventListener('input', () => validateOccupation(false));
+      occChipBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          els.occupation.value = b.dataset.occ;
+          validateOccupation(false);
+        });
+      });
+
+      const hobbyChipBtns = document.querySelectorAll('#hobby-chips .chip-btn');
+      function renderHobbies(showEmptyErr) {
+        hobbyChipBtns.forEach((b) => b.classList.toggle('active', state.hobbies.includes(b.dataset.hobby)));
+        els.selectedTags.innerHTML = '';
+        state.hobbies.forEach((h) => {
+          const tag = document.createElement('span');
+          tag.className = 'selected-tag';
+          tag.innerHTML = `<span>${escapeHtml(h)}</span><button type="button" aria-label="移除 ${escapeHtml(h)}">×</button>`;
+          tag.querySelector('button').addEventListener('click', () => {
+            state.hobbies = state.hobbies.filter((x) => x !== h);
+            renderHobbies(false);
+          });
+          els.selectedTags.appendChild(tag);
+        });
+        els.hobbyCountLabel.textContent = `已选 ${state.hobbies.length} 项`;
+
+        if (state.hobbies.length === 0) {
+          setPreview(els.previewHobbies, '未填写', true);
+          setGroupState('hobbies', showEmptyErr ? 'error' : 'idle', showEmptyErr ? '请至少选择或添加 1 项兴趣爱好' : '可多选常用标签或自定义添加（至少 1 项）');
+          state.valid.hobbies = false;
+          updateProgress();
+          return false;
+        }
+        setPreview(els.previewHobbies, state.hobbies.join('、'), false);
+        setGroupState('hobbies', 'valid', `已选择 ${state.hobbies.length} 项`);
+        state.valid.hobbies = true;
+        updateProgress();
+        return true;
+      }
+
+      function addCustomHobby() {
+        const raw = els.hobbyCustom.value.trim();
+        if (!raw) return;
+        const parts = raw.split(/[,，、;；\s]+/).map((s) => s.trim()).filter(Boolean);
+        let added = false;
+        parts.forEach((p) => {
+          if (p.length <= 20 && !state.hobbies.includes(p) && state.hobbies.length < 12) {
+            state.hobbies.push(p);
+            added = true;
+          }
+        });
+        els.hobbyCustom.value = '';
+        if (added) renderHobbies(false);
+      }
+
+      hobbyChipBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const h = b.dataset.hobby;
+          if (state.hobbies.includes(h)) {
+            state.hobbies = state.hobbies.filter((x) => x !== h);
+          } else {
+            if (state.hobbies.length >= 12) {
+              showToast('最多可选择 12 项兴趣爱好');
+              return;
+            }
+            state.hobbies.push(h);
+          }
+          renderHobbies(false);
+        });
+      });
+
+      els.addHobbyBtn.addEventListener('click', addCustomHobby);
+      els.hobbyCustom.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomHobby();
+        }
+      });
+
+      /* =====================================================================
+         5. SUBMIT, RESET & CONFIRMATION MODAL
+         ===================================================================== */
+      function generateRecordNo() {
+        const now = new Date();
+        const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        return `REG-${ymd}-${rand}`;
+      }
+
+      els.form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (els.hobbyCustom.value.trim()) addCustomHobby();
+
+        const checks = [
+          { ok: validateName(true), el: els.name },
+          { ok: Boolean(state.gender) || (setGroupState('gender', 'error', '请选择性别'), false), el: els.genderMale },
+          { ok: validateIdCard(true), el: els.idCard },
+          { ok: validateHeight(true), el: els.height },
+          { ok: validateWeight(true), el: els.weight },
+          { ok: validateOccupation(true), el: els.occupation },
+          { ok: renderHobbies(true), el: els.hobbyCustom }
+        ];
+
+        const firstBad = checks.find((c) => !c.ok);
+        if (firstBad) {
+          showToast('请先完善标红的必填项');
+          firstBad.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => firstBad.el.focus({ preventScroll: true }), 300);
+          return;
+        }
+
+        const idInfo = validateChineseID(state.idCard);
+        const bmiInfo = updateBMI();
+        const rec = {
+          recordNo: generateRecordNo(),
+          submittedAt: new Date().toISOString(),
+          name: state.name,
+          gender: state.gender,
+          idCard: state.idCard,
+          birthDate: idInfo.birthStr || '',
+          province: idInfo.province || '',
+          heightCm: parseFloat(state.height),
+          weightKg: parseFloat(state.weight),
+          bmi: bmiInfo ? bmiInfo.bmi : null,
+          occupation: state.occupation,
+          hobbies: [...state.hobbies]
+        };
+
+        state.lastRecord = rec;
+        records.unshift(rec);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
+        renderDrawer();
+        openModal(rec);
+      });
+
+      function openModal(rec) {
+        els.modalSub.textContent = `登记编号：${rec.recordNo} · 提交时间：${new Date(rec.submittedAt).toLocaleString('zh-CN')}`;
+        els.modalGrid.innerHTML = `
+          <div class="modal-cell">
+            <div class="modal-cell-k">姓名</div>
+            <div class="modal-cell-v">${escapeHtml(rec.name)}</div>
+          </div>
+          <div class="modal-cell">
+            <div class="modal-cell-k">性别</div>
+            <div class="modal-cell-v">${escapeHtml(rec.gender)}</div>
+          </div>
+          <div class="modal-cell">
+            <div class="modal-cell-k">身高 / 体重</div>
+            <div class="modal-cell-v" style="font-family:var(--font-mono);">${rec.heightCm} cm / ${rec.weightKg} kg${rec.bmi ? `（BMI ${rec.bmi}）` : ''}</div>
+          </div>
+          <div class="modal-cell">
+            <div class="modal-cell-k">职业</div>
+            <div class="modal-cell-v">${escapeHtml(rec.occupation)}</div>
+          </div>
+          <div class="modal-cell full">
+            <div class="modal-cell-k">身份证号</div>
+            <div class="modal-cell-v" style="font-family:var(--font-mono);">${escapeHtml(state.maskId ? maskID(rec.idCard) : rec.idCard)}</div>
+          </div>
+          <div class="modal-cell full">
+            <div class="modal-cell-k">兴趣爱好</div>
+            <div class="modal-cell-v">${escapeHtml(rec.hobbies.join('、'))}</div>
+          </div>
+        `;
+        els.confirmModal.classList.add('open');
+      }
+
+      function resetForm(notify) {
+        els.confirmModal.classList.remove('open');
+        els.form.reset();
+        state.name = '';
+        state.gender = '';
+        state.idCard = '';
+        state.height = '';
+        state.weight = '';
+        state.occupation = '';
+        state.hobbies = [];
+
+        els.genderInput.value = '';
+        els.genderMale.classList.remove('selected');
+        els.genderMale.setAttribute('aria-checked', 'false');
+        els.genderFemale.classList.remove('selected');
+        els.genderFemale.setAttribute('aria-checked', 'false');
+        els.idLen.textContent = '0/18';
+
+        Object.keys(state.valid).forEach((k) => {
+          state.valid[k] = false;
+          setGroupState(k, 'idle');
+        });
+        setGroupState('name', 'idle', '支持中文或英文姓名');
+        setGroupState('gender', 'idle', '请选择性别');
+        setGroupState('idCard', 'idle', '自动按国家标准 GB 11643-1999 校验出生日期与第 18 位校验码');
+        setGroupState('height', 'idle', '可直接输入数值或拖动滑块');
+        setGroupState('weight', 'idle', '可直接输入数值或拖动滑块');
+        setGroupState('occupation', 'idle', '支持直接输入或点击快捷标签');
+        setGroupState('hobbies', 'idle', '可多选常用标签或自定义添加（至少 1 项）');
+
+        setPreview(els.previewName, '未填写', true);
+        setPreview(els.previewGender, '未选择', true);
+        setPreview(els.previewIdCard, '未填写', true);
+        setPreview(els.previewBirth, '待校验', true);
+        setPreview(els.previewHeight, '未填写', true);
+        setPreview(els.previewWeight, '未填写', true);
+        setPreview(els.previewBmi, '--', true);
+        setPreview(els.previewOccupation, '未填写', true);
+        setPreview(els.previewHobbies, '未填写', true);
+
+        occChipBtns.forEach((b) => b.classList.remove('active'));
+        renderHobbies(false);
+        updateBMI();
+        updateProgress();
+        if (notify) showToast('表单已重置');
+      }
+
+      els.resetBtn.addEventListener('click', () => resetForm(true));
+      els.newEntryBtn.addEventListener('click', () => resetForm(true));
+      els.closeModalBtn.addEventListener('click', () => els.confirmModal.classList.remove('open'));
+      els.confirmModal.addEventListener('click', (e) => {
+        if (e.target === els.confirmModal) els.confirmModal.classList.remove('open');
+      });
+
+      /* =====================================================================
+         6. EXPORT FUNCTIONS (PNG / JSON / CSV) & RECORDS DRAWER
+         ===================================================================== */
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportCardPNG(rec) {
+        if (!rec) return;
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 1120;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#F6F8FB';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Card container
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(48, 48, 864, 1024);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(48, 48, 864, 1024);
+
+        // Top executive accent strip
+        ctx.fillStyle = '#1D4ED8';
+        ctx.fillRect(48, 48, 864, 10);
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 20px monospace';
+        ctx.fillText(`RECORD NO. ${rec.recordNo}`, 96, 126);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 40px sans-serif';
+        ctx.fillText('个人基础信息登记凭证', 96, 186);
+
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(96, 224);
+        ctx.lineTo(864, 224);
+        ctx.stroke();
+
+        const rows = [
+          ['姓名', rec.name],
+          ['性别', rec.gender],
+          ['身份证号', state.maskId ? maskID(rec.idCard) : rec.idCard],
+          ['出生日期', rec.birthDate ? `${rec.birthDate}（${rec.province}）` : '--'],
+          ['身高 / 体重', `${rec.heightCm} cm / ${rec.weightKg} kg${rec.bmi ? `（BMI ${rec.bmi}）` : ''}`],
+          ['职业', rec.occupation],
+          ['兴趣爱好', rec.hobbies.join('、')],
+          ['登记时间', new Date(rec.submittedAt).toLocaleString('zh-CN')]
+        ];
+
+        let y = 292;
+        rows.forEach(([k, v]) => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#64748B';
+          ctx.font = '500 22px sans-serif';
+          ctx.fillText(k, 96, y);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '600 24px sans-serif';
+          const textVal = v.length > 28 ? v.slice(0, 28) + '…' : v;
+          ctx.fillText(textVal, 864, y);
+
+          ctx.strokeStyle = '#F1F5F9';
+          ctx.beginPath();
+          ctx.moveTo(96, y + 26);
+          ctx.lineTo(864, y + 26);
+          ctx.stroke();
+          y += 86;
+        });
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '400 18px sans-serif';
+        ctx.fillText('信息采集中心 · 本地生成凭证', 96, 1020);
+
+        c.toBlob((blob) => {
+          if (blob) {
+            downloadBlob(blob, `个人登记凭证_${rec.name}_${rec.recordNo}.png`);
+            showToast('信息卡片 PNG 已导出');
+          }
+        }, 'image/png');
+      }
+
+      els.exportPngBtn.addEventListener('click', () => exportCardPNG(state.lastRecord));
+      els.exportJsonBtn.addEventListener('click', () => {
+        if (!state.lastRecord) return;
+        const blob = new Blob([JSON.stringify(state.lastRecord, null, 2)], { type: 'application/json;charset=utf-8' });
+        downloadBlob(blob, `个人登记信息_${state.lastRecord.name}_${state.lastRecord.recordNo}.json`);
+        showToast('单份记录 JSON 已导出');
+      });
+
+      function renderDrawer() {
+        els.recordCount.textContent = String(records.length);
+        if (!records.length) {
+          els.recordsList.innerHTML = `<div class="drawer-empty">暂无已登记记录。<br/>填写并提交表单后，数据将展示在此处。</div>`;
+          return;
+        }
+        els.recordsList.innerHTML = records.map((r, idx) => `
+          <div class="record-item">
+            <div class="record-top">
+              <span class="record-name">${escapeHtml(r.name)}（${escapeHtml(r.gender)}）</span>
+              <span class="record-id-tag">${escapeHtml(r.recordNo)}</span>
+            </div>
+            <div class="record-info">
+              身高 ${r.heightCm} cm · 体重 ${r.weightKg} kg${r.bmi ? ` · BMI ${r.bmi}` : ''}<br/>
+              职业：${escapeHtml(r.occupation)}<br/>
+              兴趣爱好：${escapeHtml((r.hobbies || []).join('、'))}<br/>
+              身份证号：<span style="font-family:var(--font-mono);">${escapeHtml(maskID(r.idCard))}</span>
+            </div>
+            <div class="record-foot">
+              <span>${new Date(r.submittedAt).toLocaleString('zh-CN')}</span>
+              <button type="button" class="btn-danger-text" data-del-idx="${idx}">删除</button>
+            </div>
+          </div>
+        `).join('');
+
+        els.recordsList.querySelectorAll('[data-del-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            records.splice(parseInt(btn.dataset.delIdx, 10), 1);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
+            renderDrawer();
+            showToast('已删除该条记录');
+          });
+        });
+      }
+
+      function toggleDrawer(open) {
+        els.drawerBackdrop.classList.toggle('open', open);
+        els.recordsDrawer.classList.toggle('open', open);
+      }
+      els.openDrawerBtn.addEventListener('click', () => toggleDrawer(true));
+      els.closeDrawerBtn.addEventListener('click', () => toggleDrawer(false));
+      els.drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
+
+      els.exportAllCsvBtn.addEventListener('click', () => {
+        if (!records.length) { showToast('当前暂无可导出的记录'); return; }
+        const headers = ['登记编号', '姓名', '性别', '身份证号', '出生日期', '身高(cm)', '体重(kg)', 'BMI', '职业', '兴趣爱好', '提交时间'];
+        const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [headers.map(cell).join(',')];
+        records.forEach((r) => {
+          lines.push([
+            r.recordNo, r.name, r.gender, `\t${r.idCard}`, r.birthDate,
+            r.heightCm, r.weightKg, r.bmi || '', r.occupation,
+            (r.hobbies || []).join('、'), new Date(r.submittedAt).toLocaleString('zh-CN')
+          ].map(cell).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        downloadBlob(blob, `个人基础信息汇总_${Date.now()}.csv`);
+        showToast(`已导出 ${records.length} 条记录至 CSV`);
+      });
+
+      els.exportAllJsonBtn.addEventListener('click', () => {
+        if (!records.length) { showToast('当前暂无可导出的记录'); return; }
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json;charset=utf-8' });
+        downloadBlob(blob, `个人基础信息汇总_${Date.now()}.json`);
+        showToast(`已导出 ${records.length} 条记录至 JSON`);
+      });
+
+      els.clearAllBtn.addEventListener('click', () => {
+        if (!records.length) return;
+        records = [];
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        renderDrawer();
+        showToast('已清空所有本地记录');
+      });
+
+      renderDrawer();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
